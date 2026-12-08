@@ -1,4 +1,5 @@
 import PropTypes from "prop-types";
+import { publicAsset } from "../utils/publicAsset";
 import "./Component4.css";
 
 const partners = [
@@ -60,7 +61,7 @@ const Component4 = ({ className = "" }) => {
                 className={partner.imageClassName}
                 loading="lazy"
                 alt={partner.alt}
-                src={partner.src}
+                src={publicAsset(partner.src)}
               />
             </div>
           ))}

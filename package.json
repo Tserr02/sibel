@@ -37,6 +37,7 @@
   "proxy": "http://localhost:4000",
   "scripts": {
     "build": "react-scripts build",
+    "postbuild": "node scripts/prepare-pages.cjs",
     "eject": "react-scripts eject",
     "server": "node server/email-service.js",
     "start": "react-scripts start",

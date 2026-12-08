@@ -1,3 +1,4 @@
+import { publicAsset } from "../utils/publicAsset";
 import { useState } from "react";
 import IconoirnavArrowLeft from "./IconoirnavArrowLeft";
 import PropTypes from "prop-types";
@@ -191,7 +192,7 @@ const ContactForm = ({ className = "" }) => {
               <img
                 className="iconarrow-down-01-sharp"
                 alt=""
-                src="./icon-search-1.svg"
+                src={publicAsset("./icon-search-1.svg")}
               />
               <span className="text">
                 <span className="div10">Имя</span>
@@ -207,14 +208,14 @@ const ContactForm = ({ className = "" }) => {
               <img
                 className="iconarrow-down-01-sharp"
                 alt=""
-                src="./icon-arrow-down-01-sharp.svg"
+                src={publicAsset("./icon-arrow-down-01-sharp.svg")}
               />
             </label>
             <label className={`input ${errors.company ? "input-error" : ""}`}>
               <img
                 className="iconarrow-down-01-sharp"
                 alt=""
-                src="./icon-search-1.svg"
+                src={publicAsset("./icon-search-1.svg")}
               />
               <span className="text">
                 <span className="div10">Название компании</span>
@@ -232,14 +233,14 @@ const ContactForm = ({ className = "" }) => {
               <img
                 className="iconarrow-down-01-sharp"
                 alt=""
-                src="./icon-arrow-down-01-sharp.svg"
+                src={publicAsset("./icon-arrow-down-01-sharp.svg")}
               />
             </label>
             <label className={`input ${errors.phone ? "input-error" : ""}`}>
               <img
                 className="iconarrow-down-01-sharp"
                 alt=""
-                src="./icon-search-1.svg"
+                src={publicAsset("./icon-search-1.svg")}
               />
               <span className="text">
                 <span className="div10">Номер телефона</span>
@@ -260,7 +261,7 @@ const ContactForm = ({ className = "" }) => {
               <img
                 className="iconarrow-down-01-sharp"
                 alt=""
-                src="./icon-arrow-down-01-sharp.svg"
+                src={publicAsset("./icon-arrow-down-01-sharp.svg")}
               />
             </label>
             <IconoirnavArrowLeft
@@ -281,7 +282,7 @@ const ContactForm = ({ className = "" }) => {
               showTxt
               button={isSubmitting ? "Отправляем" : "Оставить запрос"}
               buttonColor="#fcfcfc"
-              iconoirnavArrowRight="./iconoir-nav-arrow-right.svg"
+              iconoirnavArrowRight={publicAsset("./iconoir-nav-arrow-right.svg")}
               showIconoirnavArrowRight={false}
               iconoirnavArrowRightHeight="24px"
               iconoirnavArrowRightMaxHeight="unset"
@@ -326,7 +327,7 @@ const ContactForm = ({ className = "" }) => {
         className="item"
         loading="lazy"
         alt=""
-        src="./Frame-1410085907@2x.png"
+        src={publicAsset("./Frame-1410085907@2x.png")}
       />
     </section>
   );

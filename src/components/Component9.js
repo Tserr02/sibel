@@ -1,10 +1,11 @@
+import { sitePath } from "../utils/sitePath";
 import IconoirnavArrowLeft from "./IconoirnavArrowLeft";
 import PropTypes from "prop-types";
 import { publicAsset } from "../utils/publicAsset";
 import "./Component9.css";
 const Component9 = ({ className = "" }) => {
   const openRequestForm = () => {
-    if (window.location.pathname === "/") {
+    if (window.location.pathname === sitePath("/")) {
       document.getElementById("project-contact-form")?.scrollIntoView({
         behavior: "smooth",
         block: "start",
@@ -12,11 +13,11 @@ const Component9 = ({ className = "" }) => {
       return;
     }
 
-    window.location.href = "/#project-contact-form";
+    window.location.href = sitePath("/#project-contact-form");
   };
 
   const openPath = (path) => {
-    window.location.href = path;
+    window.location.href = sitePath(path);
   };
 
   const handleFooterClick = (event) => {

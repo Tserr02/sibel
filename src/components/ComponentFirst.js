@@ -1,5 +1,7 @@
+import { publicAsset } from "../utils/publicAsset";
 import IconoirnavArrowLeft from "./IconoirnavArrowLeft";
 import PropTypes from "prop-types";
+import home from "../data/home.json";
 import "./ComponentFirst.css";
 const ComponentFirst = ({ className = "" }) => {
   const scrollToContactForm = () => {
@@ -17,15 +19,11 @@ const ComponentFirst = ({ className = "" }) => {
             <img
               className="frame-child"
               alt=""
-              src="./Frame-1410085861@2x.png"
+              src={home.heroImage}
             />
             <div className="wrapper">
-              <b className="b">
-                Контроль качества
-                <br />
-                на каждом этапе
-                <br />
-                производства
+              <b className="b" style={{ whiteSpace: "pre-line" }}>
+                {home.heroCaption}
               </b>
             </div>
           </div>
@@ -33,22 +31,16 @@ const ComponentFirst = ({ className = "" }) => {
             <div className="ellipse-parent">
               <div className="frame-item" />
               <div className="container">
-                <h1 className="h1">
-                  Производственная электротехническая компания
-                </h1>
+                <h1 className="h1">{home.heroTitle}</h1>
               </div>
-              <div className="div2">
-                Изготавливаем электрощиты по типовым
-                <br />и индивидуальным схемам заказчика,
-                <br />
-                используем комплектующие изделия лучших российских и зарубежных
-                производителей
+              <div className="div2" style={{ whiteSpace: "pre-line" }}>
+                {home.heroDescription}
               </div>
             </div>
             <IconoirnavArrowLeft
               showTxt
               button="Оставить заявку"
-              iconoirnavArrowRight="./iconoir-nav-arrow-right.svg"
+              iconoirnavArrowRight={publicAsset("./iconoir-nav-arrow-right.svg")}
               showIconoirnavArrowRight={false}
               onClick={scrollToContactForm}
             />
@@ -59,7 +51,7 @@ const ComponentFirst = ({ className = "" }) => {
         className="frame-inner"
         loading="lazy"
         alt=""
-        src="./Ellipse-1.svg"
+        src={publicAsset("./Ellipse-1.svg")}
       />
     </div>
   );

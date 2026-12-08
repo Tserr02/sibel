@@ -1,9 +1,11 @@
+import { publicAsset } from "../utils/publicAsset";
+import { sitePath } from "../utils/sitePath";
 import IconoirnavArrowLeft from "./IconoirnavArrowLeft";
 import PropTypes from "prop-types";
 import "./Component5.css";
 const Component5 = ({ className = "" }) => {
   const openCertificatesPage = () => {
-    window.location.href = "/certificates";
+    window.location.href = sitePath("/certificates");
   };
 
   return (
@@ -41,7 +43,7 @@ const Component5 = ({ className = "" }) => {
           showTxt
           button="Подробнее"
           buttonColor="rgba(49, 49, 49, 0.7)"
-          iconoirnavArrowRight="./iconoir-nav-arrow-right.svg"
+          iconoirnavArrowRight={publicAsset("./iconoir-nav-arrow-right.svg")}
           showIconoirnavArrowRight
           iconoirnavArrowRightHeight="24px"
           iconoirnavArrowRightMaxHeight="unset"
@@ -50,16 +52,16 @@ const Component5 = ({ className = "" }) => {
       </div>
       <div className="ellipse-group">
         <div className="ellipse-div" />
-        <img className="image-13-icon" alt="" src="./image-13@2x.png" />
+        <img className="image-13-icon" alt="" src={publicAsset("./image-13@2x.png")} />
         <div className="image-11-wrapper">
           <img
             className="image-11-icon"
             loading="lazy"
             alt=""
-            src="./image-11@2x.png"
+            src={publicAsset("./image-11@2x.png")}
           />
         </div>
-        <img className="image-12-icon" alt="" src="./image-12@2x.png" />
+        <img className="image-12-icon" alt="" src={publicAsset("./image-12@2x.png")} />
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+import { sitePath } from "../utils/sitePath";
 import Component9 from "./Component9";
 import PropTypes from "prop-types";
 import "./Footer.css";
@@ -9,10 +10,10 @@ const Footer = ({ className = "" }) => {
         <div className="parent17">
           <div className="div42">© 2026 Сибэл. Все права защищены.</div>
           <div className="parent18">
-            <a className="div42 footer-bottom-link" href="/privacy-policy">
+            <a className="div42 footer-bottom-link" href={sitePath("/privacy-policy")}>
               Политика конфиденциальности
             </a>
-            <a className="div42 footer-bottom-link" href="/user-agreement">
+            <a className="div42 footer-bottom-link" href={sitePath("/user-agreement")}>
               Пользовательское соглашение
             </a>
           </div>

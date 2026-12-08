@@ -1,3 +1,4 @@
+import { sitePath } from "../utils/sitePath";
 import Header2 from "../components/Header2";
 import Footer from "../components/Footer";
 import { projects } from "../data/projects";
@@ -11,9 +12,9 @@ function Projects() {
       <main className="projects-main">
         <section className="projects-hero">
           <div className="projects-breadcrumbs">
-            <a href="/">Главная</a>
+            <a href={sitePath("/")}>Главная</a>
             <span>/</span>
-            <a href="/projects">Реализованные проекты</a>
+            <a href={sitePath("/projects")}>Реализованные проекты</a>
           </div>
           <h1>Реализованные проекты</h1>
         </section>
@@ -24,7 +25,7 @@ function Projects() {
               className={`projects-card${
                 project.accent ? " projects-card-accent" : ""
               }`}
-              href={`/projects/${project.slug}`}
+              href={sitePath(`/projects/${project.slug}`)}
               key={project.slug}
             >
               <img

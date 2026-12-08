@@ -1,10 +1,13 @@
+import { publicAsset } from "../utils/publicAsset";
+import { sitePath } from "../utils/sitePath";
 import IconoirnavArrowLeft from "./IconoirnavArrowLeft";
 import FrameComponent from "./FrameComponent";
 import PropTypes from "prop-types";
+import { projects } from "../data/projects";
 import "./Component7.css";
 const Component7 = ({ className = "" }) => {
   const openProjectsPage = () => {
-    window.location.href = "/projects";
+    window.location.href = sitePath("/projects");
   };
 
   return (
@@ -27,7 +30,7 @@ const Component7 = ({ className = "" }) => {
           showTxt
           button="Смотреть еще"
           buttonColor="rgba(49, 49, 49, 0.7)"
-          iconoirnavArrowRight="./iconoir-nav-arrow-right.svg"
+          iconoirnavArrowRight={publicAsset("./iconoir-nav-arrow-right.svg")}
           showIconoirnavArrowRight
           iconoirnavArrowRightHeight="24px"
           iconoirnavArrowRightMaxHeight="unset"
@@ -35,25 +38,16 @@ const Component7 = ({ className = "" }) => {
         />
       </div>
       <div className="frame-parent13">
-        <FrameComponent
-          image19="./image-19@2x.png"
-          prop="Производство и поставка КТП для объектов нефтегазовой отрасли"
-          prop1="ПАО «Роснефть»"
-          prop2="2022"
-        />
-        <FrameComponent
-          image19="./image-16@2x.png"
-          prop="Объект электроснабжения для газовой отрасли"
-          prop1="ООО «Томскгазпром»"
-          prop2="2019"
-        />
-        <FrameComponent
-          image19="./image-17@2x.png"
-          image19IconBorderRadius="16px"
-          prop="Производство и поставка КТП для объектов транспортной инфраструктуры"
-          prop1="РЖД"
-          prop2="2020"
-        />
+        {projects.slice(0, 3).map((project, index) => (
+          <FrameComponent
+            key={project.slug}
+            image19={project.image}
+            image19IconBorderRadius={index === 2 ? "16px" : undefined}
+            prop={project.title}
+            prop1={project.customer}
+            prop2={project.year}
+          />
+        ))}
       </div>
     </div>
   );

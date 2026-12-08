@@ -1,3 +1,4 @@
+import { sitePath } from "../utils/sitePath";
 import Header2 from "../components/Header2";
 import Footer from "../components/Footer";
 import "./Contacts.css";
@@ -9,7 +10,7 @@ function Contacts() {
       <main className="contacts-main">
         <section className="contacts-hero">
           <div className="contacts-breadcrumbs">
-            <a href="/">Главная</a>
+            <a href={sitePath("/")}>Главная</a>
             <span>/</span>
             <span>Контакты</span>
           </div>

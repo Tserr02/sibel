@@ -1,3 +1,4 @@
+import { sitePath } from "../utils/sitePath";
 import { useState } from "react";
 import PropTypes from "prop-types";
 import { publicAsset } from "../utils/publicAsset";
@@ -15,7 +16,7 @@ const SearchBox = ({ className = "", variant = "light", initialValue = "" }) => 
       return;
     }
 
-    window.location.href = `/search?q=${encodeURIComponent(cleanQuery)}`;
+    window.location.href = sitePath(`/search?q=${encodeURIComponent(cleanQuery)}`);
   };
 
   return (

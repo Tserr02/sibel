@@ -1,3 +1,4 @@
+import { sitePath } from "../utils/sitePath";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import Header2 from "../components/Header2";
@@ -33,7 +34,7 @@ function ProjectDetail() {
         <main className="project-detail-main">
           <section className="project-detail-not-found">
             <h1>Проект не найден</h1>
-            <a href="/projects">Вернуться к проектам</a>
+            <a href={sitePath("/projects")}>Вернуться к проектам</a>
           </section>
         </main>
         <Footer />
@@ -49,9 +50,9 @@ function ProjectDetail() {
       <main className="project-detail-main">
         <section className="project-detail-hero">
           <div className="project-detail-breadcrumbs">
-            <a href="/">Главная</a>
+            <a href={sitePath("/")}>Главная</a>
             <span>/</span>
-            <a href="/projects">Реализованные проекты</a>
+            <a href={sitePath("/projects")}>Реализованные проекты</a>
             <span>/</span>
             <span>{project.title}</span>
           </div>

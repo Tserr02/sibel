@@ -1,3 +1,5 @@
+import { sitePath } from "../utils/sitePath";
+import { publicAsset } from "../utils/publicAsset";
 import { useState } from "react";
 import Header2 from "../components/Header2";
 import Footer from "../components/Footer";
@@ -70,9 +72,9 @@ function Certificates() {
       <main className="certificates-main">
         <section className="certificates-hero">
           <div className="certificates-breadcrumbs">
-            <a href="/">Главная</a>
+            <a href={sitePath("/")}>Главная</a>
             <span>/</span>
-            <a href="/certificates">Сертификаты</a>
+            <a href={sitePath("/certificates")}>Сертификаты</a>
           </div>
           <div className="certificates-heading">
             <h1>Сертификаты</h1>
@@ -104,7 +106,7 @@ function Certificates() {
               <div className="certificates-card-media">
                 <img
                   className={certificate.imageClassName}
-                  src={certificate.image}
+                  src={publicAsset(certificate.image)}
                   alt={certificate.title}
                   loading="lazy"
                 />
@@ -154,7 +156,7 @@ function Certificates() {
               }}
             >
               <img
-                src={selectedCertificate.image}
+                src={publicAsset(selectedCertificate.image)}
                 alt={selectedCertificate.title}
                 style={{ "--certificate-zoom": certificateZoom }}
               />

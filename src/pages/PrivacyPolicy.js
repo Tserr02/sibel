@@ -1,3 +1,4 @@
+import { sitePath } from "../utils/sitePath";
 import Header2 from "../components/Header2";
 import Footer from "../components/Footer";
 import "./LegalPage.css";
@@ -47,7 +48,7 @@ function PrivacyPolicy() {
       <main className="legal-main">
         <section className="legal-hero">
           <div className="legal-breadcrumbs">
-            <a href="/">Главная</a>
+            <a href={sitePath("/")}>Главная</a>
             <span>/</span>
             <span>Политика конфиденциальности</span>
           </div>

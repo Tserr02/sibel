@@ -1,3 +1,4 @@
+import { sitePath } from "../utils/sitePath";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import Header2 from "../components/Header2";
@@ -33,7 +34,7 @@ function ProductDetail() {
         <main className="product-detail-main">
           <section className="product-detail-not-found">
             <h1>Продукт не найден</h1>
-            <a href="/products">Вернуться к продукции</a>
+            <a href={sitePath("/products")}>Вернуться к продукции</a>
           </section>
         </main>
         <Footer />
@@ -46,9 +47,9 @@ function ProductDetail() {
       <Header2 activePage="products" />
       <main className="product-detail-main">
         <section className="product-detail-breadcrumbs">
-          <a href="/">Главная</a>
+          <a href={sitePath("/")}>Главная</a>
           <span>/</span>
-          <a href="/products">Продукция</a>
+          <a href={sitePath("/products")}>Продукция</a>
           <span>/</span>
           <span>{product.shortTitle}</span>
         </section>
@@ -75,7 +76,7 @@ function ProductDetail() {
               </ul>
             </div>
             <div className="product-detail-bottom">
-              <a className="product-detail-cta" href="/#project-contact-form">
+              <a className="product-detail-cta" href={sitePath("/#project-contact-form")}>
                 Рассчитать стоимость
               </a>
               <p className="product-detail-note">{product.note}</p>
@@ -89,7 +90,7 @@ function ProductDetail() {
           <div>
             <h2>Типоисполнения электрощитового оборудования</h2>
             <p>Скачайте файл, чтобы ознакомиться с параметрами модели.</p>
-            <a href="/products" className="product-detail-outline-button">
+            <a href={sitePath("/products")} className="product-detail-outline-button">
               Скачать файл
             </a>
           </div>

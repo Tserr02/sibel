@@ -1,3 +1,4 @@
+import { sitePath } from "../utils/sitePath";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import Header2 from "../components/Header2";
@@ -35,7 +36,7 @@ function Search() {
       <main className="search-main">
         <section className="search-hero">
           <div className="search-breadcrumbs">
-            <a href="/">Главная</a>
+            <a href={sitePath("/")}>Главная</a>
             <span>/</span>
             <span>Поиск</span>
           </div>
@@ -68,7 +69,7 @@ function Search() {
           )}
 
           {results.map((item) => (
-            <a className="search-result-card" href={item.url} key={`${item.type}-${item.title}`}>
+            <a className="search-result-card" href={sitePath(item.url)} key={`${item.type}-${item.title}`}>
               <span>{item.type}</span>
               <h2>{item.title}</h2>
               <p>{item.description}</p>

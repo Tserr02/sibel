@@ -1,3 +1,4 @@
+import { sitePath } from "../utils/sitePath";
 import Header2 from "../components/Header2";
 import Footer from "../components/Footer";
 import { products } from "../data/products";
@@ -12,9 +13,9 @@ function Products() {
         <section className="products-hero">
           <div className="products-hero-text">
             <div className="certificates-breadcrumbs">
-              <a href="/">Главная</a>
+              <a href={sitePath("/")}>Главная</a>
               <span>/</span>
-              <a href="/products">Продукция</a>
+              <a href={sitePath("/products")}>Продукция</a>
             </div>
             <h1 className="products-title">Продукция</h1>
           </div>
@@ -23,7 +24,7 @@ function Products() {
           {products.map((product) => (
             <a
               className="products-card"
-              href={`/products/${product.slug}`}
+              href={sitePath(`/products/${product.slug}`)}
               key={product.slug}
             >
               <div className="products-card-media">

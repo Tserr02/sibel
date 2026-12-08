@@ -1,3 +1,4 @@
+import { sitePath } from "../utils/sitePath";
 import { useMemo } from "react";
 import SearchBox from "./SearchBox";
 import PropTypes from "prop-types";
@@ -15,7 +16,7 @@ const Header2 = ({
   }, [frameNavMargin]);
   return (
     <header className={`header2 ${className}`}>
-      <a className="header2-logo-link" href="/">
+      <a className="header2-logo-link" href={sitePath("/")}>
         <img
           className="header2-logo"
           alt="Сибэл"
@@ -27,7 +28,7 @@ const Header2 = ({
           className={`header2-nav-item ${
             activePage === "products" ? "header2-nav-item-active" : ""
           }`}
-          href="/products"
+          href={sitePath("/products")}
         >
           Продукция
         </a>
@@ -35,7 +36,7 @@ const Header2 = ({
           className={`header2-nav-item ${
             activePage === "about" ? "header2-nav-item-active" : ""
           }`}
-          href="/about"
+          href={sitePath("/about")}
         >
           О компании
         </a>
@@ -43,7 +44,7 @@ const Header2 = ({
           className={`header2-nav-item ${
             activePage === "certificates" ? "header2-nav-item-active" : ""
           }`}
-          href="/certificates"
+          href={sitePath("/certificates")}
         >
           Сертификаты
         </a>
@@ -51,7 +52,7 @@ const Header2 = ({
           className={`header2-nav-item ${
             activePage === "projects" ? "header2-nav-item-active" : ""
           }`}
-          href="/projects"
+          href={sitePath("/projects")}
         >
           Проекты
         </a>
@@ -59,7 +60,7 @@ const Header2 = ({
           className={`header2-nav-item ${
             activePage === "contacts" ? "header2-nav-item-active" : ""
           }`}
-          href="/contacts"
+          href={sitePath("/contacts")}
         >
           Контакты
         </a>

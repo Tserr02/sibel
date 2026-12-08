@@ -1,0 +1,105 @@
+backend:
+  name: github
+  repo: Tserr02/sibel
+  branch: main
+  auth_methods: [token]
+
+site_url: https://tserr02.github.io/sibel/
+app_title: Сибэл
+media_folder: /public
+public_folder: /sibel
+
+collections:
+  - name: pages
+    label: Страницы
+    files:
+      - name: home
+        label: Главная
+        file: src/data/home.json
+        fields:
+          - { name: heroTitle, label: Заголовок первого экрана, widget: string }
+          - { name: heroDescription, label: Текст первого экрана, widget: text }
+          - { name: heroCaption, label: Подпись на первом экране, widget: text }
+          - { name: heroImage, label: Фото первого экрана, widget: image }
+          - { name: activityTitle, label: Заголовок блока направлений, widget: string }
+          - { name: activityDescription, label: Текст блока направлений, widget: text }
+          - { name: aboutTitle, label: Заголовок блока о компании, widget: string }
+          - { name: aboutHeadingAccent, label: Выделенная часть подзаголовка, widget: string }
+          - { name: aboutHeadingRest, label: Продолжение подзаголовка, widget: string }
+          - { name: aboutDescription, label: Текст блока о компании, widget: text }
+          - { name: aboutImage, label: Фото производства, widget: image }
+          - { name: experienceLabel, label: Подпись об опыте, widget: string }
+          - { name: experienceValue, label: Число рядом с подписью об опыте, widget: string }
+          - { name: experienceImage, label: Дополнительное фото производства, widget: image }
+      - name: about
+        label: О компании
+        file: src/data/about.json
+        fields:
+          - { name: title, label: Заголовок, widget: string }
+          - { name: introduction, label: Вводный текст, widget: text }
+          - { name: image, label: Фото производства, widget: image }
+          - { name: imageAlt, label: Описание фотографии, widget: string }
+          - { name: productionTitle, label: Заголовок блока о производстве, widget: string }
+          - name: productionParagraphs
+            label: Абзацы о производстве
+            widget: list
+            field: { name: paragraph, label: Абзац, widget: text }
+          - name: advantages
+            label: Преимущества
+            widget: list
+            summary: '{{fields.label}}'
+            fields:
+              - { name: value, label: Показатель, widget: string }
+              - { name: label, label: Подпись, widget: string }
+              - { name: text, label: Описание, widget: text }
+          - { name: qualityTitle, label: Заголовок блока «Что мы делаем», widget: string }
+          - { name: qualityText, label: Текст блока «Что мы делаем», widget: text }
+
+  - name: products
+    label: Продукция
+    file: src/data/products.json
+    create: false
+    delete: false
+    duplicate: false
+    fields:
+      - { name: slug, label: Адрес карточки, widget: string, readonly: true }
+      - { name: title, label: Название, widget: string }
+      - { name: shortTitle, label: Краткое название, widget: string }
+      - { name: description, label: Описание, widget: text }
+      - { name: image, label: Фото в каталоге, widget: image }
+      - { name: heroImage, label: Фото на странице товара, widget: image }
+      - name: characteristics
+        label: Характеристики
+        widget: list
+        min: 1
+        field: { name: characteristic, label: Характеристика, widget: string }
+      - { name: note, label: Примечание, widget: text }
+      - name: gallery
+        label: Галерея
+        widget: list
+        min: 1
+        summary: '{{fields.title}}'
+        fields:
+          - { name: title, label: Подпись, widget: string }
+          - { name: image, label: Фото, widget: image }
+
+  - name: projects
+    label: Проекты
+    file: src/data/projects.json
+    create: false
+    delete: false
+    duplicate: false
+    fields:
+      - { name: slug, label: Адрес карточки, widget: string, readonly: true }
+      - { name: title, label: Название, widget: string }
+      - { name: product, label: Оборудование, widget: string }
+      - { name: customer, label: Заказчик, widget: string }
+      - { name: year, label: Год, widget: string }
+      - { name: image, label: Фото для списка проектов, widget: image }
+      - name: detailImages
+        label: Фотографии на странице проекта
+        widget: image
+        multiple: true
+        min: 1
+      - { name: description, label: Описание, widget: text }
+      - { name: accent, label: Выделить карточку цветом, widget: boolean, default: false, required: false }

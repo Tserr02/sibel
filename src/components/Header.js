@@ -1,3 +1,4 @@
+import { sitePath } from "../utils/sitePath";
 import SearchBox from "./SearchBox";
 import PropTypes from "prop-types";
 import { publicAsset } from "../utils/publicAsset";
@@ -6,7 +7,7 @@ import "./Header.css";
 const Header = ({ className = "" }) => {
   return (
     <header className={`frame-header ${className}`}>
-      <a className="header-logo-link" href="/">
+      <a className="header-logo-link" href={sitePath("/")}>
         <img
           className="vector-icon3"
           alt="Сибэл"
@@ -14,19 +15,19 @@ const Header = ({ className = "" }) => {
         />
       </a>
       <nav className="frame-nav">
-        <a className="div45" href="/products">
+        <a className="div45" href={sitePath("/products")}>
           Продукция
         </a>
-        <a className="div45" href="/about">
+        <a className="div45" href={sitePath("/about")}>
           О компании
         </a>
-        <a className="div45" href="/certificates">
+        <a className="div45" href={sitePath("/certificates")}>
           Сертификаты
         </a>
-        <a className="div45" href="/projects">
+        <a className="div45" href={sitePath("/projects")}>
           Проекты
         </a>
-        <a className="div45" href="/contacts">
+        <a className="div45" href={sitePath("/contacts")}>
           Контакты
         </a>
       </nav>
