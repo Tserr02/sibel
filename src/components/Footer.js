@@ -4,7 +4,7 @@ import PropTypes from "prop-types";
 import "./Footer.css";
 const Footer = ({ className = "" }) => {
   return (
-    <section className={`footer ${className}`}>
+    <section className={`footer ${className}`} data-visual-scope="footer">
       <Component9 />
       <footer className="footer-inner">
         <div className="parent17">

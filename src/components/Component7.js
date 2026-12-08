@@ -41,6 +41,7 @@ const Component7 = ({ className = "" }) => {
         {projects.slice(0, 3).map((project, index) => (
           <FrameComponent
             key={project.slug}
+            projectSlug={project.slug}
             image19={project.image}
             image19IconBorderRadius={index === 2 ? "16px" : undefined}
             prop={project.title}

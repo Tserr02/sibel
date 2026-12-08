@@ -106,12 +106,13 @@ function Certificates() {
               <div className="certificates-card-media">
                 <img
                   className={certificate.imageClassName}
+                  data-visual-key={`certificate/${certificate.image}/image`}
                   src={publicAsset(certificate.image)}
                   alt={certificate.title}
                   loading="lazy"
                 />
               </div>
-              <h2>{certificate.title}</h2>
+              <h2 data-visual-key={`certificate/${certificate.image}/title`}>{certificate.title}</h2>
             </article>
           ))}
         </section>
@@ -156,12 +157,13 @@ function Certificates() {
               }}
             >
               <img
+                data-visual-key={`certificate/${selectedCertificate.image}/image`}
                 src={publicAsset(selectedCertificate.image)}
                 alt={selectedCertificate.title}
                 style={{ "--certificate-zoom": certificateZoom }}
               />
             </div>
-            <h2>{selectedCertificate.title}</h2>
+            <h2 data-visual-key={`certificate/${selectedCertificate.image}/title`}>{selectedCertificate.title}</h2>
           </div>
         </div>
       )}

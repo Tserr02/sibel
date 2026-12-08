@@ -42,6 +42,9 @@ function ProductDetail() {
     );
   }
 
+  const field = (name) => `product/${product.slug}/${name}`;
+  const photo = (image) => field(image === product.image ? "cover" : `photo/${image}`);
+
   return (
     <div className="product-detail-page">
       <Header2 activePage="products" />
@@ -51,16 +54,16 @@ function ProductDetail() {
           <span>/</span>
           <a href={sitePath("/products")}>Продукция</a>
           <span>/</span>
-          <span>{product.shortTitle}</span>
+          <span data-visual-key={field("shortTitle")}>{product.shortTitle}</span>
         </section>
 
         <section className="product-detail-hero">
           <div className="product-detail-image">
-            <img src={publicAsset(product.heroImage)} alt={product.title} />
+            <img data-visual-key={photo(product.heroImage)} src={publicAsset(product.heroImage)} alt={product.title} />
           </div>
           <div className="product-detail-intro">
-            <h1>{product.title}</h1>
-            <p>{product.description}</p>
+            <h1 data-visual-key={field("title")}>{product.title}</h1>
+            <p data-visual-key={field("description")}>{product.description}</p>
             <div className="product-detail-characteristics">
               <h2>Основные характеристики</h2>
               <ul>
@@ -114,11 +117,12 @@ function ProductDetail() {
                 }}
               >
                 <img
+                  data-visual-key={photo(item.image)}
                   src={publicAsset(item.image)}
                   alt={item.title}
                   loading="lazy"
                 />
-                <b>{item.title}</b>
+                <b data-visual-key={field(`caption/${item.image}`)}>{item.title}</b>
               </article>
             ))}
           </div>
@@ -164,12 +168,13 @@ function ProductDetail() {
               }}
             >
               <img
+                data-visual-key={photo(selectedGalleryItem.image)}
                 src={publicAsset(selectedGalleryItem.image)}
                 alt={selectedGalleryItem.title}
                 style={{ "--product-gallery-zoom": galleryZoom }}
               />
             </div>
-            <h2>{selectedGalleryItem.title}</h2>
+            <h2 data-visual-key={field(`caption/${selectedGalleryItem.image}`)}>{selectedGalleryItem.title}</h2>
           </div>
         </div>
       )}

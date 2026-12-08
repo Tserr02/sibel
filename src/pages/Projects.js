@@ -29,18 +29,19 @@ function Projects() {
               key={project.slug}
             >
               <img
+                data-visual-key={`project/${project.slug}/cover`}
                 src={publicAsset(project.image)}
                 alt={project.title}
                 loading="lazy"
               />
               <div className="projects-card-body">
                 <div>
-                  <h2>{project.title}</h2>
-                  <p>{project.product}</p>
+                  <h2 data-visual-key={`project/${project.slug}/title`}>{project.title}</h2>
+                  <p data-visual-key={`project/${project.slug}/product`}>{project.product}</p>
                 </div>
                 <div className="projects-card-meta">
-                  <span>{project.customer}</span>
-                  <span>{project.year}</span>
+                  <span data-visual-key={`project/${project.slug}/customer`}>{project.customer}</span>
+                  <span data-visual-key={`project/${project.slug}/year`}>{project.year}</span>
                 </div>
               </div>
             </a>

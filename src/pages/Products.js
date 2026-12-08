@@ -29,13 +29,14 @@ function Products() {
             >
               <div className="products-card-media">
                 <img
+                  data-visual-key={`product/${product.slug}/cover`}
                   src={publicAsset(product.image)}
                   alt={product.title}
                   loading="lazy"
                 />
               </div>
               <div className="products-card-body">
-                <h2>{product.title}</h2>
+                <h2 data-visual-key={`product/${product.slug}/title`}>{product.title}</h2>
               </div>
             </a>
           ))}

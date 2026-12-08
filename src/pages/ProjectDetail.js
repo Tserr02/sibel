@@ -43,6 +43,8 @@ function ProjectDetail() {
   }
 
   const [mainImage, ...secondaryImages] = project.detailImages;
+  const field = (name) => `project/${project.slug}/${name}`;
+  const photo = (image) => field(image === project.image ? "cover" : `photo/${image}`);
 
   return (
     <div className="project-detail-page">
@@ -54,15 +56,16 @@ function ProjectDetail() {
             <span>/</span>
             <a href={sitePath("/projects")}>Реализованные проекты</a>
             <span>/</span>
-            <span>{project.title}</span>
+            <span data-visual-key={field("title")}>{project.title}</span>
           </div>
-          <h1>{project.title}</h1>
+          <h1 data-visual-key={field("title")}>{project.title}</h1>
         </section>
 
         <section className="project-detail-card">
           <div className="project-detail-media">
             <img
               className="project-detail-main-image"
+              data-visual-key={photo(mainImage || project.image)}
               src={publicAsset(mainImage || project.image)}
               alt={project.title}
               role="button"
@@ -80,6 +83,7 @@ function ProjectDetail() {
                 {secondaryImages.map((image) => (
                   <img
                     key={image}
+                    data-visual-key={photo(image)}
                     src={publicAsset(image)}
                     alt={project.title}
                     loading="lazy"
@@ -101,15 +105,15 @@ function ProjectDetail() {
           <div className="project-detail-info">
             <section>
               <h2>Заказчик</h2>
-              <p>{project.customer}</p>
+              <p data-visual-key={field("customer")}>{project.customer}</p>
             </section>
             <section>
               <h2>Оборудование</h2>
-              <p>{project.product}</p>
+              <p data-visual-key={field("product")}>{project.product}</p>
             </section>
             <section>
               <h2>Год исполнения</h2>
-              <p>{project.yearLabel}</p>
+              <p><span data-visual-key={field("year")}>{project.year}</span> г.</p>
             </section>
             <section>
               <h2>О проекте</h2>
@@ -160,12 +164,13 @@ function ProjectDetail() {
               }}
             >
               <img
+                data-visual-key={photo(selectedProjectImage)}
                 src={publicAsset(selectedProjectImage)}
                 alt={project.title}
                 style={{ "--project-detail-image-zoom": projectImageZoom }}
               />
             </div>
-            <h2>{project.title}</h2>
+            <h2 data-visual-key={field("title")}>{project.title}</h2>
           </div>
         </div>
       )}

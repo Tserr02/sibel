@@ -6,7 +6,7 @@ import "./Header.css";
 
 const Header = ({ className = "" }) => {
   return (
-    <header className={`frame-header ${className}`}>
+    <header className={`frame-header ${className}`} data-visual-scope="home-header">
       <a className="header-logo-link" href={sitePath("/")}>
         <img
           className="vector-icon3"

@@ -50,9 +50,9 @@ function Search() {
           {normalizedQuery ? (
             <div className="search-results-head">
               <h2>
-                Найдено: <span>{results.length}</span>
+                Найдено: <span data-visual-ignore>{results.length}</span>
               </h2>
-              <p>Запрос: {query}</p>
+              <p>Запрос: <span data-visual-ignore>{query}</span></p>
             </div>
           ) : (
             <div className="search-empty">
@@ -68,13 +68,17 @@ function Search() {
             </div>
           )}
 
-          {results.map((item) => (
-            <a className="search-result-card" href={sitePath(item.url)} key={`${item.type}-${item.title}`}>
-              <span>{item.type}</span>
-              <h2>{item.title}</h2>
-              <p>{item.description}</p>
-            </a>
-          ))}
+          {results.map((item) => {
+            const [, group, slug] = item.url.match(/^\/(products|projects)\/([^/]+)$/) || [];
+            const field = group && `${group === "products" ? "product" : "project"}/${slug}`;
+            return (
+              <a className="search-result-card" href={sitePath(item.url)} key={`${item.type}-${item.title}`}>
+                <span>{item.type}</span>
+                <h2 data-visual-key={field && `${field}/title`}>{item.title}</h2>
+                <p data-visual-key={group === "products" ? `${field}/description` : undefined}>{item.description}</p>
+              </a>
+            );
+          })}
         </section>
       </main>
       <Footer />

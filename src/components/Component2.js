@@ -50,10 +50,11 @@ const Component2 = ({ className = "" }) => {
               className="image-202602031716-1-icon"
               loading="lazy"
               alt=""
+              data-visual-key={`product/${ktp.slug}/cover`}
               src={ktp.image}
             />
             <div className="parent2">
-              <h3 className="h3">{ktp.shortTitle}</h3>
+              <h3 className="h3" data-visual-key={`product/${ktp.slug}/shortTitle`}>{ktp.shortTitle}</h3>
               <div className="div4">
                 Комплектные трансформаторные подстанции
               </div>
@@ -65,10 +66,11 @@ const Component2 = ({ className = "" }) => {
             className="highly-realistic-3d-2k-2026020-icon"
             loading="lazy"
             alt=""
+            data-visual-key={`product/${sho70.slug}/cover`}
             src={sho70.image}
           />
           <div className="parent3">
-            <h3 className="h32">{sho70.shortTitle}</h3>
+            <h3 className="h32" data-visual-key={`product/${sho70.slug}/shortTitle`}>{sho70.shortTitle}</h3>
             <div className="div5">Панели распределительных щитов</div>
           </div>
           <img
@@ -83,10 +85,11 @@ const Component2 = ({ className = "" }) => {
             className="highly-realistic-3d-2k-2026020-icon2"
             loading="lazy"
             alt=""
+            data-visual-key={`product/${she.slug}/cover`}
             src={she.image}
           />
           <div className="parent4">
-            <h3 className="h32">{she.shortTitle}</h3>
+            <h3 className="h32" data-visual-key={`product/${she.slug}/shortTitle`}>{she.shortTitle}</h3>
             <div className="div6">Щиты этажные</div>
           </div>
         </div>

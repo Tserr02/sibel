@@ -4,9 +4,60 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Редактирование сайта «Сибэл»</title>
+    <title>Сибэл · Редактирование сайта</title>
+    <link rel="stylesheet" href="./editor.css" />
+    <script type="module" src="./editor.js"></script>
   </head>
   <body>
-    <script src="https://cdn.jsdelivr.net/npm/@sveltia/cms@5.6.6/dist/sveltia-cms.js"></script>
+    <header class="editor-bar">
+      <a class="brand" href="../" target="_blank" rel="noopener" title="Открыть опубликованный сайт">Сибэл</a>
+      <select id="pages" aria-label="Страница сайта" disabled></select>
+      <div class="editor-actions">
+        <button id="mode" type="button" aria-pressed="false" disabled>Редактировать</button>
+        <button id="publish" class="primary" type="button" hidden>Опубликовать</button>
+        <button id="login-button" class="primary" type="button">Войти</button>
+      </div>
+      <p id="status" class="status" role="status">Войдите, чтобы редактировать текст и фотографии.</p>
+    </header>
+
+    <main class="editor-website">
+      <iframe id="website" title="Страница сайта Сибэл" src="../"></iframe>
+    </main>
+
+    <dialog id="login-dialog" aria-labelledby="login-title">
+      <form id="login-form">
+        <h1 id="login-title">Вход в редактор</h1>
+        <p>Используйте токен для <b>Tserr02/sibel</b> с разрешением <b>Contents → Read and write</b>.</p>
+        <label for="token">Токен GitHub</label>
+        <input id="token" type="password" autocomplete="off" required />
+        <p><a href="https://github.com/settings/personal-access-tokens/new?name=Sibel+editor&amp;contents=write" target="_blank" rel="noopener noreferrer">Создать токен в GitHub</a></p>
+        <p id="login-error" class="error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" data-close>Отмена</button>
+          <button id="login-submit" class="primary" type="submit">Войти</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="edit-dialog" aria-labelledby="edit-title">
+      <form id="edit-form">
+        <h1 id="edit-title">Редактирование</h1>
+        <div id="text-field">
+          <label for="text-value">Текст на странице</label>
+          <textarea id="text-value" rows="6"></textarea>
+        </div>
+        <div id="image-field" hidden>
+          <img id="image-preview" alt="Предпросмотр фотографии" />
+          <label for="image-value">Выберите новую фотографию</label>
+          <input id="image-value" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+        </div>
+        <p id="edit-error" class="error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="reset-field" type="button" hidden>Вернуть исходное</button>
+          <button type="button" data-close>Отмена</button>
+          <button id="apply-edit" class="primary" type="submit">Применить</button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>

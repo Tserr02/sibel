@@ -15,7 +15,7 @@ const Header2 = ({
     };
   }, [frameNavMargin]);
   return (
-    <header className={`header2 ${className}`}>
+    <header className={`header2 ${className}`} data-visual-scope="inner-header">
       <a className="header2-logo-link" href={sitePath("/")}>
         <img
           className="header2-logo"
