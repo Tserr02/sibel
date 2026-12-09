@@ -89,6 +89,7 @@
   align-self: stretch;
 }
 .div27 {
+  display: flex;
   height: var(--height-18);
   position: relative;
   display: inline-block;
