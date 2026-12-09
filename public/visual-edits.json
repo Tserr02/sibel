@@ -59,7 +59,7 @@
     },
     "text|footer/div:0/div:4/div:0/div:1/#0": {
       "source": "ООО «Томскгазпром»",
-      "value": "АО «Газпром добыча Томск»"
+      "value": "АК «АЛРОСА» (ПАО)"
     },
     "image|field:project/transport-ktp/cover": {
       "source": "/sibel/image-17@2x.png",
@@ -79,7 +79,7 @@
     },
     "text|footer/div:0/div:4/div:0/div:2/#0": {
       "source": "РЖД",
-      "value": "АК «АЛРОСА» (ПАО)"
+      "value": "АО «Газпром добыча Томск»"
     },
     "image|field:project/ktp-oil-gas/cover": {
       "source": "/sibel/image-19@2x.png",
@@ -119,11 +119,11 @@
     },
     "text|footer/div:0/div:3/div:1/div:2/#0": {
       "source": "Сертификат КСО",
-      "value": "Декларация о соответствии НКУ на ТР ТС 004/020/2011"
+      "value": "Декларация НКУ на ТР ТС 004/020/2011"
     },
     "text|footer/div:0/div:3/div:1/div:3/#0": {
       "source": "Сертификат НКУ",
-      "value": "Декларация о соответствии НКУ на ТР ТС 010/2011"
+      "value": "Декларация НКУ на ТР ТС 010/2011"
     },
     "text|footer/div:0/div:3/div:1/div:4/#0": {
       "source": "Сертификат КТП",
