@@ -176,6 +176,78 @@
     "text|page:projects/transport-ktp/div:0/main:0/section:1/div:1/section:3/p:0/#0": {
       "source": "Комплектная трансформаторная подстанция поставлена для объекта транспортной инфраструктуры, где важны устойчивость работы и удобство обслуживания оборудования.",
       "value": "Передвижная комплектная трансформаторная подстанция предназначена для электроснабжения дробильно-сортировочного комплекса, где важны надежность и устойчивость работы в тяжелых условиях и удобство обслуживания оборудования. Место эксплуатации: Республика Саха (Якутия), Нюрбинский район, карьер «Нюрбинский», Накынская производственная площадка МНГОК АК «АЛРОСА» (ПАО)."
+    },
+    "text|page:certificates/div:0/main:0/section:0/div:1/h1:0/#0": {
+      "source": "Сертификаты",
+      "value": "Сертификаты/Декларации о соответствии"
+    },
+    "text|page:certificates/div:0/main:0/section:0/div:1/p:0/#0": {
+      "source": "Каждое оборудование, выпускаемое нашей компанией, сертифицировано в соответствии с российскими и международными стандартами безопасности и качества. Мы гарантируем, что все наши изделия соответствуют строгим требованиям безопасности и техническим регламентам.",
+      "value": "Каждое оборудование, выпускаемое нашей компанией, сертифицировано в соответствии с Российскими и международными стандартами безопасности и качества. Мы гарантируем, что все наши изделия соответствуют строгим требованиям безопасности и техническим регламентам."
+    },
+    "image|field:certificate/./image-234@2x.png/image": {
+      "source": "/sibel/image-234@2x.png",
+      "value": "visual-uploads/fe78e010-a67d-46c8-bc0d-68cd820fe661.jpg"
+    },
+    "text|field:certificate/./image-234@2x.png/title": {
+      "source": "Сертификат промбезопасности",
+      "value": "Декларация о соответствии на Комплектные трансформаторные подстанции серии КТП"
+    },
+    "text|field:certificate/./image-233@2x.png/title": {
+      "source": "Разрешение на применение ЯКНО, ЯКУ, КРУН, КРУПЭ",
+      "value": "Декларация о соответствии на Камеры сборные одностороннего обслуживания серии КСО"
+    },
+    "image|field:certificate/./image-233@2x.png/image": {
+      "source": "/sibel/image-233@2x.png",
+      "value": "visual-uploads/95952fe6-13ed-40e3-b8b9-e0d6256faa3a.jpg"
+    },
+    "text|field:certificate/./image-236@2x.png/title": {
+      "source": "Свидетельство на товарный знак",
+      "value": "Декларация о соответствии на Ячейки комплектных распределительных устройств типа ЯКНО-6(10)У1В"
+    },
+    "image|field:certificate/./image-236@2x.png/image": {
+      "source": "/sibel/image-236@2x.png",
+      "value": "visual-uploads/9a988ff9-3829-4534-99f3-bed8defb4b38.jpg"
+    },
+    "text|field:certificate/./image-23@2x.png/title": {
+      "source": "Сертификат КСО",
+      "value": "Об итогах технического аудита изготовителя комплектных трансформаторных подстанций напряжением 6, 10 кВ и щитового оборудования для нужд ПАО «НК «Роснефть»."
+    },
+    "image|field:certificate/./image-23@2x.png/image": {
+      "source": "/sibel/image-23@2x.png",
+      "value": "visual-uploads/139b2a64-6312-43ab-8ac3-76d9e0e4341c.jpg"
+    },
+    "text|field:certificate/./image-231@2x.png/title": {
+      "source": "Сертификат КТП",
+      "value": "Декларация о соответствии на НКУ на соответствие ТР ТС 004/2011 и ТР ТС 020/2011 (Перечень продукции)"
+    },
+    "image|field:certificate/./image-231@2x.png/image": {
+      "source": "/sibel/image-231@2x.png",
+      "value": "visual-uploads/d3008b09-72de-4624-a721-f81376c653ee.jpg"
+    },
+    "text|field:certificate/./image-235@2x.png/title": {
+      "source": "Сертификат НКУ",
+      "value": "Декларация о соответствии на НКУ на соответствие ТР ТС 004/2011 и ТР ТС 020/2011"
+    },
+    "image|field:certificate/./image-235@2x.png/image": {
+      "source": "/sibel/image-235@2x.png",
+      "value": "visual-uploads/a3b1792a-8af2-4bc5-81e4-3f8bc0488ca4.jpg"
+    },
+    "text|field:certificate/./image-232@2x.png/title": {
+      "source": "Сертификат ЯКНО",
+      "value": "Декларация о соответствии на НКУ на соответствие ТР ТС 010/2011"
+    },
+    "image|field:certificate/./image-232@2x.png/image": {
+      "source": "/sibel/image-232@2x.png",
+      "value": "visual-uploads/7db025fb-fda8-4ebf-bba6-9726615af9a7.jpg"
+    },
+    "text|field:certificate/./image-24@2x.png/title": {
+      "source": "Сертификат Таврида",
+      "value": "Декларация о соответствии на НКУ на соответствие ТР ТС 010/2011(Перечень продукции)"
+    },
+    "image|field:certificate/./image-24@2x.png/image": {
+      "source": "/sibel/image-24@2x.png",
+      "value": "visual-uploads/b284b0ee-7e87-4085-aa6f-91c955fe8259.jpg"
     }
   }
 }
