@@ -288,6 +288,10 @@
     "text|field:product/ktp/caption//sibel/Frame-1410085899@3x.png": {
       "source": "КТП-400",
       "value": "Комплектная трансформаторная подстанция КТП-Т-КК-400-10-0,4-УХЛ1"
+    },
+    "image|field:product/ktp/photo//sibel/Frame-1410085899@3x.png": {
+      "source": "/sibel/Frame-1410085899@3x.png",
+      "value": "visual-uploads/fa8211fb-ad31-4074-9f40-c58bb417cf0f.jpg"
     }
   }
 }
