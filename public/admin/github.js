@@ -101,9 +101,9 @@ export function openRepository(token, request = fetch) {
 
   return {
     getState,
-    async publish(baseline, changes, assets, galleryPhotos = new Map(), newRecords = new Map(), characteristicEdits = new Map()) {
+    async publish(baseline, changes, assets, galleryPhotos = new Map(), newRecords = new Map(), characteristicEdits = new Map(), galleryRemovals = new Map()) {
       const collections = new Set([...newRecords.values()].map(({ collection }) => collection));
-      if (galleryPhotos.size || characteristicEdits.size) collections.add("products");
+      if (galleryPhotos.size || characteristicEdits.size || galleryRemovals.size) collections.add("products");
       const current = await getState(collections);
       const entries = mergeEdits(current.entries, baseline, changes);
       const additions = [];
@@ -124,6 +124,19 @@ export function openRepository(token, request = fetch) {
         }
         if (!existing) items.push(record);
         uploads.add(path);
+      }
+
+      for (const { slug, image, title, before, after } of galleryRemovals.values()) {
+        const product = current.catalog.get("products").find((item) => item.slug === slug);
+        if (!product) throw new Error(`Карточка продукции «${slug}» больше не найдена на GitHub.`);
+        const gallery = product.gallery ?? [];
+        const matches = (item) => item.image === image && item.title === title;
+        const latest = gallery.filter(matches).length;
+        if (latest !== before && latest !== after) {
+          throw new Error(`Фото «${title}» уже изменилось на GitHub. Обновите редактор и повторите удаление.`);
+        }
+        let remaining = after;
+        product.gallery = gallery.filter((item) => !matches(item) || remaining-- > 0);
       }
 
       if (galleryPhotos.size) {

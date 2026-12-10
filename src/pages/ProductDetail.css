@@ -227,6 +227,10 @@
   gap: var(--gap-20);
 }
 
+.product-detail-gallery[hidden] {
+  display: none;
+}
+
 .product-detail-gallery article {
   min-height: 240px;
   border-radius: var(--br-20);

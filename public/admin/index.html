@@ -51,11 +51,14 @@
         </div>
         <div id="image-field" hidden>
           <img id="image-preview" alt="Предпросмотр фотографии" />
-          <label for="image-value">Выберите новую фотографию</label>
-          <input id="image-value" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+          <div id="image-replacement">
+            <label for="image-value">Выберите новую фотографию</label>
+            <input id="image-value" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+          </div>
         </div>
         <p id="edit-error" class="error" role="alert" hidden></p>
         <div class="dialog-actions">
+          <button id="remove-gallery-photo" class="danger" type="button" hidden>Удалить из галереи</button>
           <button id="reset-field" type="button" hidden>Вернуть исходное</button>
           <button type="button" data-close>Отмена</button>
           <button id="apply-edit" class="primary" type="submit">Применить</button>

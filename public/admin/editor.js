@@ -22,6 +22,7 @@ const textValue = byId("text-value");
 const imageValue = byId("image-value");
 const imagePreview = byId("image-preview");
 const reset = byId("reset-field");
+const removeGalleryPhoto = byId("remove-gallery-photo");
 
 let content = null;
 let activeRoute = null;
@@ -31,6 +32,8 @@ const changes = new Map();
 const assets = new Map();
 const galleryPhotos = new Map();
 const publishedPhotos = new Map();
+const galleryRemovals = new Map();
+const publishedGalleryRemovals = new Map();
 const newRecords = new Map();
 const publishedRecords = new Map();
 const characteristicEdits = new Map();
@@ -44,6 +47,7 @@ const imageTypes = "image/png,image/jpeg,image/webp,image/gif";
 let editing = false;
 let publishing = false;
 let activeTarget = null;
+let activeGalleryPhoto = null;
 let highlighted = null;
 let selectedImageURL = null;
 let characteristicSelection = null;
@@ -69,13 +73,14 @@ function currentCollection() {
   return Object.hasOwn(recordLabels, section) ? section : null;
 }
 
-const pendingCount = () => changes.size + galleryPhotos.size + newRecords.size + characteristicEdits.size;
+const pendingCount = () => changes.size + galleryPhotos.size + galleryRemovals.size + newRecords.size + characteristicEdits.size;
 
 function preview() {
   if (!repository) return;
   const entries = mergeEdits(baseline, baseline, changes);
   const inUse = new Set([...entries.values()].map(({ value }) => value));
   const gallery = [...publishedPhotos, ...galleryPhotos];
+  const removals = new Map([...publishedGalleryRemovals, ...galleryRemovals]);
   const records = [...publishedRecords, ...newRecords];
   const characteristics = new Map(publishedCharacteristics);
   for (const [slug, { after }] of characteristicEdits) characteristics.set(slug, after);
@@ -95,13 +100,14 @@ function preview() {
     child.sibelGalleryPreview = gallery.map(([path, photo]) => ({ ...photo, previewUrl: urls.get(path) }));
     child.dispatchEvent(new Event("sibel-gallery-preview"));
   }
-  if (content && (records.length || characteristics.size)) {
+  if (content && (records.length || characteristics.size || removals.size || frame.contentWindow.sibelCollectionPreview)) {
     const child = frame.contentWindow;
     const catalog = {};
     for (const [path, { collection, record }] of records) {
       (catalog[collection] ??= []).push({ ...record, previewUrl: urls.get(path) });
     }
     catalog.characteristics = [...characteristics].map(([slug, values]) => ({ slug, values }));
+    catalog.galleryRemovals = [...removals.values()];
     child.sibelCollectionPreview = catalog;
     child.dispatchEvent(new Event("sibel-collection-preview"));
   }
@@ -169,10 +175,11 @@ function connectFrame() {
   doc.addEventListener("click", (event) => {
     if (editing && !publishing) {
       const target = content.targetAt(event);
-      if (target) {
+      const photo = event.target.matches?.("img") && event.target.closest("[data-gallery-image]");
+      if (target || photo) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        openField(target);
+        openField(target, photo);
         return;
       }
     }
@@ -191,23 +198,36 @@ function connectFrame() {
   }, true);
 }
 
-function openField(target) {
+function openField(target, photo) {
   activeTarget = target;
-  const image = target.kind === "image";
-  const saved = changes.has(target.key) ? changes.get(target.key) : baseline.get(target.key);
-  byId("edit-title").textContent = image ? "Заменить фотографию" : "Редактировать текст";
+  activeGalleryPhoto = null;
+  if (photo) {
+    const { galleryImage: image, galleryTitle: title } = photo.dataset;
+    const slug = activeRoute.slice("products/".length);
+    const count = [...photo.parentElement.children].filter((sibling) =>
+      sibling.dataset.galleryImage === image && sibling.dataset.galleryTitle === title,
+    ).length;
+    activeGalleryPhoto = { slug, image, title, count };
+  }
+  const image = Boolean(photo) || target.kind === "image";
+  const saved = target && (changes.has(target.key) ? changes.get(target.key) : baseline.get(target.key));
+  byId("edit-title").textContent = image ? (target ? "Заменить фотографию" : "Фото галереи") : "Редактировать текст";
   byId("text-field").hidden = image;
   byId("image-field").hidden = !image;
+  byId("image-replacement").hidden = !target;
+  byId("apply-edit").hidden = !target;
+  removeGalleryPhoto.hidden = !activeGalleryPhoto;
   reset.hidden = !saved;
   setError(byId("edit-error"), null);
   if (image) {
-    imagePreview.src = target.element.currentSrc || target.element.src;
+    const thumbnail = target?.element || photo.querySelector("img");
+    imagePreview.src = thumbnail.currentSrc || thumbnail.src;
     imageValue.value = "";
   } else {
     textValue.value = saved?.source === target.source ? saved.value : target.source;
   }
   editDialog.showModal();
-  if (image) imageValue.focus();
+  if (image) (target ? imageValue : removeGalleryPhoto).focus();
   else textValue.select();
 }
 
@@ -353,6 +373,39 @@ imageValue.addEventListener("change", () => {
   imagePreview.src = selectedImageURL || activeTarget.element.src;
 });
 reset.addEventListener("click", () => stage(null));
+
+removeGalleryPhoto.addEventListener("click", () => {
+  const photo = activeGalleryPhoto;
+  if (!photo || publishing) return;
+  const { slug, image, title, count } = photo;
+  const stagedPhoto = [...galleryPhotos].find(([, item]) => item.slug === slug && item.image === image);
+  if (stagedPhoto) {
+    galleryPhotos.delete(stagedPhoto[0]);
+    editDialog.close();
+    preview();
+    setStatus("Новое фото убрано из предпросмотра.");
+    return;
+  }
+
+  const key = JSON.stringify([slug, image, title]);
+  const previous = galleryRemovals.get(key);
+  const removal = { slug, image, title, before: previous?.before ?? count, after: count - 1 };
+  galleryRemovals.set(key, removal);
+  editDialog.close();
+  preview();
+  setStatus("Фото убрано из предпросмотра. Нажмите «Опубликовать», чтобы удалить его из галереи сайта.");
+  const undo = document.createElement("button");
+  undo.type = "button";
+  undo.textContent = "Отменить удаление";
+  undo.addEventListener("click", () => {
+    if (publishing || galleryRemovals.get(key) !== removal) return;
+    if (previous) galleryRemovals.set(key, previous);
+    else galleryRemovals.delete(key);
+    preview();
+    setStatus("Удаление отменено.");
+  });
+  status.append(" ", undo);
+});
 
 addPhotoButton.addEventListener("click", () => {
   byId("gallery-form").reset();
@@ -520,6 +573,7 @@ byId("edit-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = byId("apply-edit");
   const target = activeTarget;
+  if (!target) return;
   button.disabled = true;
   setError(byId("edit-error"), null);
   try {
@@ -540,11 +594,13 @@ publishButton.addEventListener("click", async () => {
   preview();
   setStatus("Отправляю правки на GitHub…");
   try {
-    const { entries, commit } = await repository.publish(baseline, changes, assets, galleryPhotos, newRecords, characteristicEdits);
+    const { entries, commit } = await repository.publish(baseline, changes, assets, galleryPhotos, newRecords, characteristicEdits, galleryRemovals);
     baseline = entries;
     changes.clear();
     for (const [path, photo] of galleryPhotos) publishedPhotos.set(path, photo);
     galleryPhotos.clear();
+    for (const [key, removal] of galleryRemovals) publishedGalleryRemovals.set(key, removal);
+    galleryRemovals.clear();
     for (const [path, record] of newRecords) publishedRecords.set(path, record);
     newRecords.clear();
     for (const [slug, { after }] of characteristicEdits) publishedCharacteristics.set(slug, after);

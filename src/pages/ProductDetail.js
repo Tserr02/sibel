@@ -12,6 +12,7 @@ function ProductDetail() {
   const { productSlug } = useParams();
   const preview = useCollectionPreview("products");
   const previewCharacteristics = useCollectionPreview("characteristics");
+  const previewGalleryRemovals = useCollectionPreview("galleryRemovals");
   const product = getProductBySlug(productSlug) ?? preview.find(({ slug }) => slug === productSlug);
   const [selectedGalleryItem, setSelectedGalleryItem] = useState(null);
   const [galleryZoom, setGalleryZoom] = useState(1);
@@ -61,6 +62,16 @@ function ProductDetail() {
   const newPhotos = previewPhotos?.filter((item) =>
     item.slug === productSlug && !savedGallery.some(({ image }) => image === item.image),
   ) ?? [];
+  const remainingPhotos = new Map(previewGalleryRemovals.filter(({ slug }) => slug === productSlug)
+    .map(({ image, title, after }) => [JSON.stringify([image, title]), after]));
+  const visibleGallery = [...savedGallery, ...newPhotos].filter(({ image, title }) => {
+    const key = JSON.stringify([image, title]);
+    const remaining = remainingPhotos.get(key);
+    if (remaining === undefined) return true;
+    if (!remaining) return false;
+    remainingPhotos.set(key, remaining - 1);
+    return true;
+  });
 
   return (
     <div className="product-detail-page">
@@ -117,15 +128,17 @@ function ProductDetail() {
         </section>
         */}
 
-        <section id="product-gallery" className="product-detail-gallery">
+        <section id="product-gallery" className="product-detail-gallery" hidden={!visibleGallery.length}>
           <h2>Фото нашей продукции</h2>
           <div className="product-detail-gallery-grid">
-            {[...savedGallery, ...newPhotos].map((item) => (
+            {visibleGallery.map((item, index) => (
               <article
-                key={`${item.title}-${item.image}`}
+                key={`${item.title}-${item.image}-${index}`}
                 tabIndex="0"
                 role="button"
                 data-visual-ignore={item.previewUrl ? true : undefined}
+                data-gallery-image={item.image}
+                data-gallery-title={item.title}
                 onClick={() => openGalleryItem(item)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {

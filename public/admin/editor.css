@@ -57,6 +57,8 @@ button:hover:not(:disabled) { border-color: var(--accent); }
 button:disabled { opacity: .48; cursor: default; }
 button[aria-pressed="true"] { border-color: var(--accent); color: #963400; background: #fff3e9; }
 button.primary { color: #fff; background: var(--accent); border-color: var(--accent); }
+button.danger { color: #9c2524; }
+button.danger:hover { border-color: #9c2524; }
 :focus-visible { outline: 2px solid #6850a4; outline-offset: 2px; }
 a { color: #9c3900; }
 

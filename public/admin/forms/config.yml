@@ -77,7 +77,7 @@ collections:
       - name: gallery
         label: Галерея
         widget: list
-        min: 1
+        required: false
         summary: '{{fields.title}}'
         fields:
           - { name: title, label: Подпись, widget: string }
