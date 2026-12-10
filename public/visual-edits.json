@@ -267,7 +267,7 @@
     },
     "text|field:product/ktp/caption//sibel/Frame-1410085895@3x.png": {
       "source": "КТП",
-      "value": "Комплектная трансформаторная утепленная подстанция 2КТПНУ-Т-КК-400-10-0,4-УХЛ1"
+      "value": "Комплектная трансформаторная утепленная подстанция 2КТПНУ-Т-ВВ-630-10-0,4-УХЛ1"
     },
     "text|field:product/ktp/caption//sibel/Frame-1410085896@3x.png": {
       "source": "КТП",
@@ -287,11 +287,23 @@
     },
     "text|field:product/ktp/caption//sibel/Frame-1410085899@3x.png": {
       "source": "КТП-400",
-      "value": "Комплектная трансформаторная подстанция КТП-Т-КК-400-10-0,4-УХЛ1"
+      "value": "Передвижная комплектная трансформаторная подстанция ПКТП-400-6/0,4 УХЛ1"
     },
     "image|field:product/ktp/photo//sibel/Frame-1410085899@3x.png": {
       "source": "/sibel/Frame-1410085899@3x.png",
       "value": "visual-uploads/fa8211fb-ad31-4074-9f40-c58bb417cf0f.jpg"
+    },
+    "image|field:product/ktp/photo//sibel/Frame-14100859001@3x.png": {
+      "source": "/sibel/Frame-14100859001@3x.png",
+      "value": "visual-uploads/67ce6c68-d10c-426d-93aa-9022f8b828ea.jpg"
+    },
+    "image|field:product/ktp/photo//sibel/Frame-1410085895@3x.png": {
+      "source": "/sibel/Frame-1410085895@3x.png",
+      "value": "visual-uploads/9df03fd3-3a5c-4789-8ed2-0e5a4a9c640f.jpg"
+    },
+    "image|field:product/ktp/photo//sibel/Frame-1410085900@3x.png": {
+      "source": "/sibel/Frame-1410085900@3x.png",
+      "value": "visual-uploads/8599beff-4328-427b-8178-0be07bc99c9a.jpg"
     }
   }
 }
