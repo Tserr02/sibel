@@ -56,6 +56,9 @@ export function mergeEdits(current, baseline, changes) {
   return updated;
 }
 
+export const sameCharacteristics = (left, right) =>
+  left.length === right.length && left.every((value, index) => value === right[index]);
+
 export function openRepository(token, request = fetch) {
   async function graphQL(query, variables) {
     const response = await request("https://api.github.com/graphql", {
@@ -98,9 +101,9 @@ export function openRepository(token, request = fetch) {
 
   return {
     getState,
-    async publish(baseline, changes, assets, galleryPhotos = new Map(), newRecords = new Map()) {
+    async publish(baseline, changes, assets, galleryPhotos = new Map(), newRecords = new Map(), characteristicEdits = new Map()) {
       const collections = new Set([...newRecords.values()].map(({ collection }) => collection));
-      if (galleryPhotos.size) collections.add("products");
+      if (galleryPhotos.size || characteristicEdits.size) collections.add("products");
       const current = await getState(collections);
       const entries = mergeEdits(current.entries, baseline, changes);
       const additions = [];
@@ -132,6 +135,16 @@ export function openRepository(token, request = fetch) {
           if (!product.gallery.some((item) => item.image === image)) product.gallery.push({ title, image });
           uploads.add(path);
         }
+      }
+
+      for (const [slug, { before, after }] of characteristicEdits) {
+        const product = current.catalog.get("products").find((item) => item.slug === slug);
+        if (!product) throw new Error(`Карточка продукции «${slug}» больше не найдена на GitHub.`);
+        const latest = product.characteristics ?? [];
+        if (!sameCharacteristics(latest, before) && !sameCharacteristics(latest, after)) {
+          throw new Error(`Характеристики «${product.title}» уже изменились на GitHub. Обновите редактор и повторите правку.`);
+        }
+        product.characteristics = after;
       }
       for (const [collection, items] of current.catalog) addJson(collectionFiles[collection], items);
 

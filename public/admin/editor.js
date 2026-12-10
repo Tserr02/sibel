@@ -1,5 +1,5 @@
 import { siteRoot, siteRoute } from "../visual-content.js";
-import { mergeEdits, openRepository } from "./github.js";
+import { mergeEdits, openRepository, sameCharacteristics } from "./github.js";
 
 const byId = (id) => document.getElementById(id);
 const frame = byId("website");
@@ -8,6 +8,7 @@ const status = byId("status");
 const modeButton = byId("mode");
 const publishButton = byId("publish");
 const addPhotoButton = byId("add-photo");
+const characteristicsButton = byId("edit-characteristics");
 const addRecordButton = byId("add-record");
 const loginDialog = byId("login-dialog");
 const editDialog = byId("edit-dialog");
@@ -15,6 +16,8 @@ const galleryDialog = byId("gallery-dialog");
 const galleryProduct = byId("gallery-product");
 const recordDialog = byId("record-dialog");
 const recordFile = byId("record-file");
+const characteristicsDialog = byId("characteristics-dialog");
+const characteristicsRows = byId("characteristics-rows");
 const textValue = byId("text-value");
 const imageValue = byId("image-value");
 const imagePreview = byId("image-preview");
@@ -30,6 +33,8 @@ const galleryPhotos = new Map();
 const publishedPhotos = new Map();
 const newRecords = new Map();
 const publishedRecords = new Map();
+const characteristicEdits = new Map();
+const publishedCharacteristics = new Map();
 const recordLabels = {
   products: "Добавить продукцию",
   projects: "Добавить проект",
@@ -41,6 +46,7 @@ let publishing = false;
 let activeTarget = null;
 let highlighted = null;
 let selectedImageURL = null;
+let characteristicSelection = null;
 
 function setStatus(message, error = false) {
   status.textContent = message;
@@ -63,7 +69,7 @@ function currentCollection() {
   return Object.hasOwn(recordLabels, section) ? section : null;
 }
 
-const pendingCount = () => changes.size + galleryPhotos.size + newRecords.size;
+const pendingCount = () => changes.size + galleryPhotos.size + newRecords.size + characteristicEdits.size;
 
 function preview() {
   if (!repository) return;
@@ -71,6 +77,8 @@ function preview() {
   const inUse = new Set([...entries.values()].map(({ value }) => value));
   const gallery = [...publishedPhotos, ...galleryPhotos];
   const records = [...publishedRecords, ...newRecords];
+  const characteristics = new Map(publishedCharacteristics);
+  for (const [slug, { after }] of characteristicEdits) characteristics.set(slug, after);
   for (const [path] of gallery) inUse.add(path);
   for (const [path] of records) inUse.add(path);
   const urls = new Map();
@@ -87,12 +95,13 @@ function preview() {
     child.sibelGalleryPreview = gallery.map(([path, photo]) => ({ ...photo, previewUrl: urls.get(path) }));
     child.dispatchEvent(new Event("sibel-gallery-preview"));
   }
-  if (content && records.length) {
+  if (content && (records.length || characteristics.size)) {
     const child = frame.contentWindow;
     const catalog = {};
     for (const [path, { collection, record }] of records) {
       (catalog[collection] ??= []).push({ ...record, previewUrl: urls.get(path) });
     }
+    catalog.characteristics = [...characteristics].map(([slug, values]) => ({ slug, values }));
     child.sibelCollectionPreview = catalog;
     child.dispatchEvent(new Event("sibel-collection-preview"));
   }
@@ -100,6 +109,8 @@ function preview() {
   const collection = currentCollection();
   addPhotoButton.hidden = !activeRoute?.startsWith("products/");
   addPhotoButton.disabled = publishing;
+  characteristicsButton.hidden = addPhotoButton.hidden;
+  characteristicsButton.disabled = publishing;
   addRecordButton.hidden = !collection;
   addRecordButton.disabled = publishing;
   if (collection) addRecordButton.textContent = recordLabels[collection];
@@ -119,6 +130,7 @@ function connectFrame() {
   content = null;
   activeRoute = null;
   addPhotoButton.hidden = true;
+  characteristicsButton.hidden = true;
   addRecordButton.hidden = true;
   let child;
   try {
@@ -348,6 +360,78 @@ addPhotoButton.addEventListener("click", () => {
   galleryDialog.showModal();
 });
 
+function addCharacteristicRow(value = "") {
+  const row = document.createElement("div");
+  row.className = "characteristic-row";
+  const input = document.createElement("textarea");
+  input.rows = 2;
+  input.value = value;
+  input.setAttribute("aria-label", "Текст характеристики");
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.textContent = "Удалить";
+  remove.addEventListener("click", () => {
+    const adjacent = row.nextElementSibling || row.previousElementSibling;
+    row.remove();
+    (adjacent?.querySelector("textarea") || byId("add-characteristic")).focus();
+  });
+  row.append(input, remove);
+  characteristicsRows.append(row);
+  return input;
+}
+
+characteristicsButton.addEventListener("click", async () => {
+  const slug = activeRoute?.startsWith("products/") && activeRoute.slice("products/".length);
+  if (!slug) return;
+  const selection = { slug, before: null };
+  characteristicSelection = selection;
+  characteristicsRows.replaceChildren();
+  setError(byId("characteristics-error"), null);
+  const add = byId("add-characteristic");
+  const save = byId("characteristics-submit");
+  const loading = byId("characteristics-loading");
+  add.disabled = true;
+  save.disabled = true;
+  loading.hidden = false;
+  characteristicsDialog.showModal();
+
+  try {
+    const staged = characteristicEdits.get(slug);
+    const draft = [...newRecords.values()].find(({ collection, record }) => collection === "products" && record.slug === slug);
+    let before = staged?.before ?? draft?.record.characteristics;
+    if (!before) {
+      const state = await repository.getState(new Set(["products"]));
+      const product = state.catalog.get("products").find((item) => item.slug === slug);
+      if (!product) throw new Error("Карточка продукции больше не найдена на GitHub.");
+      before = product.characteristics ?? [];
+    }
+    if (characteristicSelection !== selection || !characteristicsDialog.open) return;
+    selection.before = before;
+    for (const value of staged?.after ?? before) addCharacteristicRow(value);
+    add.disabled = false;
+    save.disabled = false;
+  } catch (error) {
+    if (characteristicSelection === selection) setError(byId("characteristics-error"), error);
+  } finally {
+    if (characteristicSelection === selection) loading.hidden = true;
+  }
+});
+
+byId("add-characteristic").addEventListener("click", () => addCharacteristicRow().focus());
+
+byId("characteristics-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const { slug, before } = characteristicSelection ?? {};
+  if (!before) return;
+  const after = [...characteristicsRows.querySelectorAll("textarea")].map((input) => input.value.trim()).filter(Boolean);
+  publishedCharacteristics.set(slug, before);
+  if (sameCharacteristics(before, after)) characteristicEdits.delete(slug);
+  else characteristicEdits.set(slug, { before, after });
+  characteristicsDialog.close();
+  preview();
+  setStatus(pendingCount() ? "Правки видны в предпросмотре. Нажмите «Опубликовать», чтобы сохранить их на сайте." : "Нет изменений к публикации.");
+});
+
 addRecordButton.addEventListener("click", () => {
   const collection = currentCollection();
   if (!collection) return;
@@ -455,13 +539,15 @@ publishButton.addEventListener("click", async () => {
   preview();
   setStatus("Отправляю правки на GitHub…");
   try {
-    const { entries, commit } = await repository.publish(baseline, changes, assets, galleryPhotos, newRecords);
+    const { entries, commit } = await repository.publish(baseline, changes, assets, galleryPhotos, newRecords, characteristicEdits);
     baseline = entries;
     changes.clear();
     for (const [path, photo] of galleryPhotos) publishedPhotos.set(path, photo);
     galleryPhotos.clear();
     for (const [path, record] of newRecords) publishedRecords.set(path, record);
     newRecords.clear();
+    for (const [slug, { after }] of characteristicEdits) publishedCharacteristics.set(slug, after);
+    characteristicEdits.clear();
     setStatus("Правки сохранены. GitHub Actions обновит сайт после сборки.");
     const link = document.createElement("a");
     link.href = commit.url;

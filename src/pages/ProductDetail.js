@@ -11,6 +11,7 @@ import "./ProductDetail.css";
 function ProductDetail() {
   const { productSlug } = useParams();
   const preview = useCollectionPreview("products");
+  const previewCharacteristics = useCollectionPreview("characteristics");
   const product = getProductBySlug(productSlug) ?? preview.find(({ slug }) => slug === productSlug);
   const [selectedGalleryItem, setSelectedGalleryItem] = useState(null);
   const [galleryZoom, setGalleryZoom] = useState(1);
@@ -56,6 +57,7 @@ function ProductDetail() {
   const photo = (image) => field(image === product.image ? "cover" : `photo/${image}`);
   const photoSource = (item) => item.previewUrl || (item.image === product.image && product.previewUrl) || publicAsset(item.image);
   const savedGallery = product.gallery ?? [];
+  const characteristics = previewCharacteristics.find(({ slug }) => slug === productSlug)?.values ?? product.characteristics ?? [];
   const newPhotos = previewPhotos?.filter((item) =>
     item.slug === productSlug && !savedGallery.some(({ image }) => image === item.image),
   ) ?? [];
@@ -79,11 +81,11 @@ function ProductDetail() {
           <div className="product-detail-intro">
             <h1 data-visual-key={field("title")}>{product.title}</h1>
             <p data-visual-key={field("description")}>{product.description}</p>
-            {product.characteristics.length > 0 && <div className="product-detail-characteristics">
+            <div className="product-detail-characteristics" hidden={!characteristics.length}>
               <h2>Основные характеристики</h2>
-              <ul>
-                {product.characteristics.map((characteristic) => (
-                  <li key={characteristic}>
+              <ul data-visual-ignore>
+                {characteristics.map((characteristic, index) => (
+                  <li key={index}>
                     <img
                       src={publicAsset("./iconoir-flash-solid.svg")}
                       alt=""
@@ -92,7 +94,7 @@ function ProductDetail() {
                   </li>
                 ))}
               </ul>
-            </div>}
+            </div>
             <div className="product-detail-bottom">
               <a className="product-detail-cta" href={sitePath("/#project-contact-form")}>
                 Рассчитать стоимость

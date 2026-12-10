@@ -77,6 +77,9 @@ dialog label { display: block; margin-bottom: 5px; }
 dialog textarea, dialog input { width: 100%; }
 #gallery-form select { width: 100%; }
 #gallery-form label, #record-form label { margin-top: 12px; }
+#characteristics-rows { display: grid; gap: 8px; margin-bottom: 12px; }
+.characteristic-row { display: flex; align-items: flex-start; gap: 8px; }
+.characteristic-row textarea { flex: 1; min-width: 0; }
 dialog textarea { resize: vertical; }
 .dialog-actions { justify-content: flex-end; margin-top: 16px; }
 #reset-field { margin-right: auto; }

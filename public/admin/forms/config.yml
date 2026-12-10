@@ -71,7 +71,7 @@ collections:
       - name: characteristics
         label: Характеристики
         widget: list
-        min: 1
+        required: false
         field: { name: characteristic, label: Характеристика, widget: string }
       - { name: note, label: Примечание, widget: text }
       - name: gallery

@@ -15,6 +15,7 @@
       <div class="editor-actions">
         <button id="mode" type="button" aria-pressed="false" disabled>Редактировать</button>
         <button id="add-photo" type="button" hidden>Добавить фото</button>
+        <button id="edit-characteristics" type="button" hidden>Характеристики</button>
         <button id="add-record" type="button" hidden>Добавить запись</button>
         <button id="publish" class="primary" type="button" hidden>Опубликовать</button>
         <button id="login-button" class="primary" type="button">Войти</button>
@@ -110,6 +111,20 @@
         <div class="dialog-actions">
           <button type="button" data-close>Отмена</button>
           <button id="record-submit" class="primary" type="submit">Добавить в предпросмотр</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="characteristics-dialog" aria-labelledby="characteristics-title">
+      <form id="characteristics-form">
+        <h1 id="characteristics-title">Основные характеристики</h1>
+        <p id="characteristics-loading" role="status" hidden>Загружаю характеристики…</p>
+        <div id="characteristics-rows"></div>
+        <button id="add-characteristic" type="button" disabled>Добавить характеристику</button>
+        <p id="characteristics-error" class="error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" data-close>Отмена</button>
+          <button id="characteristics-submit" class="primary" type="submit" disabled>Применить</button>
         </div>
       </form>
     </dialog>

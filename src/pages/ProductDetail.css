@@ -131,6 +131,10 @@
   width: 100%;
 }
 
+.product-detail-characteristics[hidden] {
+  display: none;
+}
+
 .product-detail-characteristics h2,
 .product-detail-download h2,
 .product-detail-gallery h2,
