@@ -300,6 +300,10 @@
     "image|field:product/ktp/photo//sibel/Frame-1410085900@3x.png": {
       "source": "/sibel/Frame-1410085900@3x.png",
       "value": "visual-uploads/8599beff-4328-427b-8178-0be07bc99c9a.jpg"
+    },
+    "text|field:product/sho70/caption//sibel/Highly-realistic-3d-2k-202602031729-1@2x.png": {
+      "source": "ЩО70",
+      "value": "ЩО-70 — серии панелей распределительных щитов одностороннего обслуживания"
     }
   }
 }
