@@ -107,11 +107,12 @@ function preview() {
   }
   const count = pendingCount();
   const collection = currentCollection();
-  addPhotoButton.hidden = !activeRoute?.startsWith("products/");
+  const productDetail = activeRoute?.startsWith("products/");
+  addPhotoButton.hidden = !productDetail;
   addPhotoButton.disabled = publishing;
-  characteristicsButton.hidden = addPhotoButton.hidden;
+  characteristicsButton.hidden = !productDetail;
   characteristicsButton.disabled = publishing;
-  addRecordButton.hidden = !collection;
+  addRecordButton.hidden = !collection || productDetail;
   addRecordButton.disabled = publishing;
   if (collection) addRecordButton.textContent = recordLabels[collection];
   publishButton.disabled = publishing || !count;
