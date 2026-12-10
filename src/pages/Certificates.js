@@ -3,52 +3,16 @@ import { publicAsset } from "../utils/publicAsset";
 import { useState } from "react";
 import Header2 from "../components/Header2";
 import Footer from "../components/Footer";
+import certificates from "../data/certificates.json";
+import { useCollectionPreview } from "../utils/useCollectionPreview";
 import "./Certificates.css";
 
-const certificates = [
-  {
-    title: "Сертификат промбезопасности",
-    image: "./image-234@2x.png",
-    imageClassName: "certificates-image certificates-image-narrow",
-  },
-  {
-    title: "Разрешение на применение ЯКНО, ЯКУ, КРУН, КРУПЭ",
-    image: "./image-233@2x.png",
-    imageClassName: "certificates-image certificates-image-narrow",
-  },
-  {
-    title: "Свидетельство на товарный знак",
-    image: "./image-236@2x.png",
-    imageClassName: "certificates-image certificates-image-narrow",
-  },
-  {
-    title: "Сертификат КСО",
-    image: "./image-23@2x.png",
-    imageClassName: "certificates-image",
-  },
-  {
-    title: "Сертификат НКУ",
-    image: "./image-235@2x.png",
-    imageClassName: "certificates-image",
-  },
-  {
-    title: "Сертификат КТП",
-    image: "./image-231@2x.png",
-    imageClassName: "certificates-image",
-  },
-  {
-    title: "Сертификат ЯКНО",
-    image: "./image-232@2x.png",
-    imageClassName: "certificates-image certificates-image-narrow",
-  },
-  {
-    title: "Сертификат Таврида",
-    image: "./image-24@2x.png",
-    imageClassName: "certificates-image certificates-image-wide",
-  },
-];
-
 function Certificates() {
+  const preview = useCollectionPreview("certificates");
+  const certificateFile = (entry) => entry.document || entry.image;
+  const allCertificates = [...certificates, ...preview.filter((item) =>
+    !certificates.some((entry) => certificateFile(entry) === certificateFile(item)),
+  )];
   const [selectedCertificate, setSelectedCertificate] = useState(null);
   const [certificateZoom, setCertificateZoom] = useState(1);
 
@@ -89,10 +53,23 @@ function Certificates() {
         </section>
 
         <section className="certificates-grid" aria-label="Список сертификатов">
-          {certificates.map((certificate) => (
+          {allCertificates.map((certificate) => certificate.document ? (
+            <a
+              key={certificate.document}
+              className="certificates-card certificates-pdf-card"
+              href={certificate.previewUrl || publicAsset(certificate.document)}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-visual-ignore={certificate.previewUrl ? true : undefined}
+            >
+              <div className="certificates-card-media certificates-pdf-label">Открыть PDF</div>
+              <h2 data-visual-key={`certificate/${certificate.document}/title`}>{certificate.title}</h2>
+            </a>
+          ) : (
             <article
               className="certificates-card"
-              key={certificate.title}
+              key={certificate.image}
+              data-visual-ignore={certificate.previewUrl ? true : undefined}
               tabIndex="0"
               role="button"
               onClick={() => openCertificate(certificate)}
@@ -105,9 +82,9 @@ function Certificates() {
             >
               <div className="certificates-card-media">
                 <img
-                  className={certificate.imageClassName}
+                  className={certificate.imageClassName || "certificates-image"}
                   data-visual-key={`certificate/${certificate.image}/image`}
-                  src={publicAsset(certificate.image)}
+                  src={certificate.previewUrl || publicAsset(certificate.image)}
                   alt={certificate.title}
                   loading="lazy"
                 />
@@ -123,6 +100,7 @@ function Certificates() {
           role="dialog"
           aria-modal="true"
           aria-label={selectedCertificate.title}
+          data-visual-ignore={selectedCertificate.previewUrl ? true : undefined}
           onClick={closeCertificate}
         >
           <div
@@ -158,7 +136,7 @@ function Certificates() {
             >
               <img
                 data-visual-key={`certificate/${selectedCertificate.image}/image`}
-                src={publicAsset(selectedCertificate.image)}
+                src={selectedCertificate.previewUrl || publicAsset(selectedCertificate.image)}
                 alt={selectedCertificate.title}
                 style={{ "--certificate-zoom": certificateZoom }}
               />

@@ -3,9 +3,12 @@ import Header2 from "../components/Header2";
 import Footer from "../components/Footer";
 import { projects } from "../data/projects";
 import { publicAsset } from "../utils/publicAsset";
+import { useCollectionPreview } from "../utils/useCollectionPreview";
 import "./Projects.css";
 
 function Projects() {
+  const preview = useCollectionPreview("projects");
+  const catalog = [...projects, ...preview.filter(({ slug }) => !projects.some((entry) => entry.slug === slug))];
   return (
     <div className="projects-page">
       <Header2 activePage="projects" />
@@ -20,17 +23,18 @@ function Projects() {
         </section>
 
         <section className="projects-grid" aria-label="Реализованные проекты">
-          {projects.map((project) => (
+          {catalog.map((project) => (
             <a
               className={`projects-card${
                 project.accent ? " projects-card-accent" : ""
               }`}
               href={sitePath(`/projects/${project.slug}`)}
               key={project.slug}
+              data-visual-ignore={project.previewUrl ? true : undefined}
             >
               <img
                 data-visual-key={`project/${project.slug}/cover`}
-                src={publicAsset(project.image)}
+                src={project.previewUrl || publicAsset(project.image)}
                 alt={project.title}
                 loading="lazy"
               />

@@ -8,10 +8,13 @@ const status = byId("status");
 const modeButton = byId("mode");
 const publishButton = byId("publish");
 const addPhotoButton = byId("add-photo");
+const addRecordButton = byId("add-record");
 const loginDialog = byId("login-dialog");
 const editDialog = byId("edit-dialog");
 const galleryDialog = byId("gallery-dialog");
 const galleryProduct = byId("gallery-product");
+const recordDialog = byId("record-dialog");
+const recordFile = byId("record-file");
 const textValue = byId("text-value");
 const imageValue = byId("image-value");
 const imagePreview = byId("image-preview");
@@ -25,6 +28,14 @@ const changes = new Map();
 const assets = new Map();
 const galleryPhotos = new Map();
 const publishedPhotos = new Map();
+const newRecords = new Map();
+const publishedRecords = new Map();
+const recordLabels = {
+  products: "Добавить продукцию",
+  projects: "Добавить проект",
+  certificates: "Добавить сертификат",
+};
+const imageTypes = "image/png,image/jpeg,image/webp,image/gif";
 let editing = false;
 let publishing = false;
 let activeTarget = null;
@@ -46,12 +57,22 @@ function clearHighlight() {
   highlighted = null;
 }
 
+function currentCollection() {
+  const section = activeRoute?.split("/")[0];
+  if (section === "production") return "products";
+  return Object.hasOwn(recordLabels, section) ? section : null;
+}
+
+const pendingCount = () => changes.size + galleryPhotos.size + newRecords.size;
+
 function preview() {
   if (!repository) return;
   const entries = mergeEdits(baseline, baseline, changes);
   const inUse = new Set([...entries.values()].map(({ value }) => value));
   const gallery = [...publishedPhotos, ...galleryPhotos];
+  const records = [...publishedRecords, ...newRecords];
   for (const [path] of gallery) inUse.add(path);
+  for (const [path] of records) inUse.add(path);
   const urls = new Map();
   for (const [path, { url }] of assets) {
     if (inUse.has(path)) urls.set(path, url);
@@ -66,9 +87,22 @@ function preview() {
     child.sibelGalleryPreview = gallery.map(([path, photo]) => ({ ...photo, previewUrl: urls.get(path) }));
     child.dispatchEvent(new Event("sibel-gallery-preview"));
   }
-  const count = changes.size + galleryPhotos.size;
-  addPhotoButton.hidden = !["production", "products"].includes(activeRoute) && !activeRoute?.startsWith("products/");
+  if (content && records.length) {
+    const child = frame.contentWindow;
+    const catalog = {};
+    for (const [path, { collection, record }] of records) {
+      (catalog[collection] ??= []).push({ ...record, previewUrl: urls.get(path) });
+    }
+    child.sibelCollectionPreview = catalog;
+    child.dispatchEvent(new Event("sibel-collection-preview"));
+  }
+  const count = pendingCount();
+  const collection = currentCollection();
+  addPhotoButton.hidden = collection !== "products";
   addPhotoButton.disabled = publishing;
+  addRecordButton.hidden = !collection;
+  addRecordButton.disabled = publishing;
+  if (collection) addRecordButton.textContent = recordLabels[collection];
   publishButton.disabled = publishing || !count;
   publishButton.textContent = count ? `Опубликовать (${count})` : "Опубликовать";
 }
@@ -85,6 +119,7 @@ function connectFrame() {
   content = null;
   activeRoute = null;
   addPhotoButton.hidden = true;
+  addRecordButton.hidden = true;
   let child;
   try {
     child = frame.contentWindow;
@@ -170,7 +205,7 @@ function stage(record) {
   else changes.set(key, record);
   editDialog.close();
   preview();
-  const count = changes.size + galleryPhotos.size;
+  const count = pendingCount();
   setStatus(count ? `Правок к публикации: ${count}.` : "Все видимые правки опубликованы.");
 }
 
@@ -179,9 +214,9 @@ function releaseSelectedImage() {
   selectedImageURL = null;
 }
 
-async function prepareImage(file) {
-  if (!file) throw new Error("Выберите файл с фотографией.");
-  if (file.size > 6 * 1024 * 1024) throw new Error("Максимальный размер фотографии — 6 МБ.");
+async function prepareUpload(file, allowPdf = false) {
+  if (!file) throw new Error("Выберите файл для загрузки.");
+  if (file.size > 6 * 1024 * 1024) throw new Error("Максимальный размер файла — 6 МБ.");
   const bytes = new Uint8Array(await file.arrayBuffer());
   const signature = new TextDecoder("latin1").decode(bytes.subarray(0, 12));
   let format;
@@ -189,13 +224,17 @@ async function prepareImage(file) {
   else if (bytes[0] === 137 && signature.slice(1, 8) === "PNG\r\n\x1a\n") format = "png";
   else if (signature.startsWith("GIF87a") || signature.startsWith("GIF89a")) format = "gif";
   else if (signature.startsWith("RIFF") && signature.endsWith("WEBP")) format = "webp";
-  else throw new Error("Загрузите фотографию в формате JPG, PNG, GIF или WebP.");
+  else if (allowPdf && signature.startsWith("%PDF-") && new TextDecoder("latin1").decode(bytes.subarray(-1024)).includes("%%EOF")) format = "pdf";
+  else throw new Error(allowPdf ? "Загрузите PDF или изображение JPG, PNG, GIF, WebP." : "Загрузите фотографию в формате JPG, PNG, GIF или WebP.");
 
-  const url = URL.createObjectURL(new Blob([bytes], { type: `image/${format === "jpg" ? "jpeg" : format}` }));
+  const type = format === "pdf" ? "application/pdf" : `image/${format === "jpg" ? "jpeg" : format}`;
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
   try {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
+    if (format !== "pdf") {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+    }
   } catch {
     URL.revokeObjectURL(url);
     throw new Error("Не удалось открыть выбранное изображение.");
@@ -203,6 +242,36 @@ async function prepareImage(file) {
   const path = `visual-uploads/${crypto.randomUUID()}.${format}`;
   assets.set(path, { bytes, url });
   return path;
+}
+
+function createRecord(collection, form, path) {
+  const read = (name) => String(form.get(name) ?? "").trim();
+  const title = read("title");
+  const image = new URL(path, siteRoot).pathname;
+  if (collection === "certificates") return path.endsWith(".pdf") ? { title, document: image } : { title, image };
+
+  const alphabet = "абвгдежзийклмнопрстуфхцчшщъыьэюяё";
+  const latin = "a b v g d e zh z i y k l m n o p r s t u f kh ts ch sh shch - y - e yu ya yo".split(" ");
+  const stem = [...title.toLowerCase()].map((letter) => latin[alphabet.indexOf(letter)] ?? letter).join("")
+    .replace(/[^a-z0-9]+/g, "-").slice(0, 60).replace(/^-|-$/g, "");
+  const suffix = path.slice("visual-uploads/".length, "visual-uploads/".length + 8);
+  const slug = `${stem || (collection === "products" ? "product" : "project")}-${suffix}`;
+  const common = { slug, title, image, description: read("description") };
+  if (collection === "projects") return {
+    ...common,
+    product: read("product"),
+    customer: read("customer"),
+    year: read("year"),
+    detailImages: [image],
+  };
+  return {
+    ...common,
+    shortTitle: read("shortTitle") || title,
+    heroImage: image,
+    characteristics: read("characteristics").split(/\r?\n/).map((line) => line.trim()).filter(Boolean),
+    note: "",
+    gallery: [{ title, image }],
+  };
 }
 
 frame.addEventListener("load", connectFrame);
@@ -217,6 +286,7 @@ fetch("./pages.json").then((response) => {
     for (const [route, label] of routes) {
       group.append(new Option(label, route));
       if (route.startsWith("products/")) galleryProduct.append(new Option(label, route.slice("products/".length)));
+      if (route.startsWith("products/") || route.startsWith("projects/")) group.dataset.collection = route.split("/")[0];
     }
     pages.append(group);
   }
@@ -278,6 +348,59 @@ addPhotoButton.addEventListener("click", () => {
   galleryDialog.showModal();
 });
 
+addRecordButton.addEventListener("click", () => {
+  const collection = currentCollection();
+  if (!collection) return;
+  const certificate = collection === "certificates";
+  byId("record-form").reset();
+  recordDialog.dataset.collection = collection;
+  byId("record-title").textContent = recordLabels[collection];
+  byId("record-description").hidden = certificate;
+  byId("record-text").required = !certificate;
+  byId("record-product-fields").hidden = collection !== "products";
+  byId("record-project-fields").hidden = collection !== "projects";
+  recordFile.accept = certificate ? `${imageTypes},application/pdf,.pdf` : imageTypes;
+  byId("record-file-label").textContent = certificate ? "Изображение или PDF" : "Фотография";
+  setError(byId("record-error"), null);
+  recordDialog.showModal();
+});
+
+byId("record-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = byId("record-submit");
+  const collection = recordDialog.dataset.collection;
+  const form = new FormData(event.currentTarget);
+  button.disabled = true;
+  setError(byId("record-error"), null);
+  try {
+    if (!String(form.get("title") ?? "").trim()) throw new Error("Введите название.");
+    if (collection !== "certificates" && !String(form.get("description") ?? "").trim()) throw new Error("Введите описание.");
+    const path = await prepareUpload(recordFile.files[0], collection === "certificates");
+    if (!recordDialog.open) {
+      preview();
+      return;
+    }
+    const record = createRecord(collection, form, path);
+    newRecords.set(path, { collection, record });
+    if (record.slug) {
+      const group = pages.querySelector(`optgroup[data-collection="${collection}"]`);
+      group?.append(new Option(record.title, `${collection}/${record.slug}`));
+      if (collection === "products") galleryProduct.append(new Option(record.title, record.slug));
+    }
+    recordDialog.close();
+    preview();
+    if (activeRoute !== collection) {
+      pages.value = collection;
+      frame.src = new URL(`${collection}/`, siteRoot).href;
+    }
+    setStatus("Запись добавлена в предпросмотр. Нажмите «Опубликовать», чтобы добавить её на сайт.");
+  } catch (error) {
+    setError(byId("record-error"), error);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 byId("gallery-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = byId("gallery-submit");
@@ -286,7 +409,7 @@ byId("gallery-form").addEventListener("submit", async (event) => {
   button.disabled = true;
   setError(byId("gallery-error"), null);
   try {
-    const path = await prepareImage(byId("gallery-file").files[0]);
+    const path = await prepareUpload(byId("gallery-file").files[0]);
     if (!galleryDialog.open) {
       preview();
       return;
@@ -315,7 +438,7 @@ byId("edit-form").addEventListener("submit", async (event) => {
   button.disabled = true;
   setError(byId("edit-error"), null);
   try {
-    const value = target.kind === "image" ? await prepareImage(imageValue.files[0]) : textValue.value.trim();
+    const value = target.kind === "image" ? await prepareUpload(imageValue.files[0]) : textValue.value.trim();
     if (!value) throw new Error("Введите текст, который должен появиться на странице.");
     if (activeTarget === target && editDialog.open) stage(value === target.source ? null : { source: target.source, value });
     else preview();
@@ -327,16 +450,18 @@ byId("edit-form").addEventListener("submit", async (event) => {
 });
 
 publishButton.addEventListener("click", async () => {
-  if (publishing || (!changes.size && !galleryPhotos.size)) return;
+  if (publishing || !pendingCount()) return;
   publishing = true;
   preview();
   setStatus("Отправляю правки на GitHub…");
   try {
-    const { entries, commit } = await repository.publish(baseline, changes, assets, galleryPhotos);
+    const { entries, commit } = await repository.publish(baseline, changes, assets, galleryPhotos, newRecords);
     baseline = entries;
     changes.clear();
     for (const [path, photo] of galleryPhotos) publishedPhotos.set(path, photo);
     galleryPhotos.clear();
+    for (const [path, record] of newRecords) publishedRecords.set(path, record);
+    newRecords.clear();
     setStatus("Правки сохранены. GitHub Actions обновит сайт после сборки.");
     const link = document.createElement("a");
     link.href = commit.url;
@@ -353,7 +478,7 @@ publishButton.addEventListener("click", async () => {
 });
 
 window.addEventListener("beforeunload", (event) => {
-  if (!changes.size && !galleryPhotos.size) return;
+  if (!pendingCount()) return;
   event.preventDefault();
   event.returnValue = "";
 });

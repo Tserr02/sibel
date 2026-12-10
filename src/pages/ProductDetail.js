@@ -5,11 +5,13 @@ import Header2 from "../components/Header2";
 import Footer from "../components/Footer";
 import { getProductBySlug } from "../data/products";
 import { publicAsset } from "../utils/publicAsset";
+import { useCollectionPreview } from "../utils/useCollectionPreview";
 import "./ProductDetail.css";
 
 function ProductDetail() {
   const { productSlug } = useParams();
-  const product = getProductBySlug(productSlug);
+  const preview = useCollectionPreview("products");
+  const product = getProductBySlug(productSlug) ?? preview.find(({ slug }) => slug === productSlug);
   const [selectedGalleryItem, setSelectedGalleryItem] = useState(null);
   const [galleryZoom, setGalleryZoom] = useState(1);
   const [previewPhotos, setPreviewPhotos] = useState(null);
@@ -52,6 +54,7 @@ function ProductDetail() {
 
   const field = (name) => `product/${product.slug}/${name}`;
   const photo = (image) => field(image === product.image ? "cover" : `photo/${image}`);
+  const photoSource = (item) => item.previewUrl || (item.image === product.image && product.previewUrl) || publicAsset(item.image);
   const savedGallery = product.gallery ?? [];
   const newPhotos = previewPhotos?.filter((item) =>
     item.slug === productSlug && !savedGallery.some(({ image }) => image === item.image),
@@ -60,7 +63,7 @@ function ProductDetail() {
   return (
     <div className="product-detail-page">
       <Header2 activePage="products" />
-      <main className="product-detail-main">
+      <main className="product-detail-main" data-visual-ignore={product.previewUrl ? true : undefined}>
         <section className="product-detail-breadcrumbs">
           <a href={sitePath("/")}>Главная</a>
           <span>/</span>
@@ -71,12 +74,12 @@ function ProductDetail() {
 
         <section className="product-detail-hero">
           <div className="product-detail-image">
-            <img data-visual-key={photo(product.heroImage)} src={publicAsset(product.heroImage)} alt={product.title} />
+            <img data-visual-key={photo(product.heroImage)} src={product.previewUrl || publicAsset(product.heroImage)} alt={product.title} />
           </div>
           <div className="product-detail-intro">
             <h1 data-visual-key={field("title")}>{product.title}</h1>
             <p data-visual-key={field("description")}>{product.description}</p>
-            <div className="product-detail-characteristics">
+            {product.characteristics.length > 0 && <div className="product-detail-characteristics">
               <h2>Основные характеристики</h2>
               <ul>
                 {product.characteristics.map((characteristic) => (
@@ -89,12 +92,12 @@ function ProductDetail() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </div>}
             <div className="product-detail-bottom">
               <a className="product-detail-cta" href={sitePath("/#project-contact-form")}>
                 Рассчитать стоимость
               </a>
-              <p className="product-detail-note">{product.note}</p>
+              {product.note && <p className="product-detail-note">{product.note}</p>}
             </div>
           </div>
         </section>
@@ -131,7 +134,7 @@ function ProductDetail() {
               >
                 <img
                   data-visual-key={photo(item.image)}
-                  src={item.previewUrl || publicAsset(item.image)}
+                  src={photoSource(item)}
                   alt={item.title}
                   loading="lazy"
                 />
@@ -147,7 +150,7 @@ function ProductDetail() {
           role="dialog"
           aria-modal="true"
           aria-label={selectedGalleryItem.title}
-          data-visual-ignore={selectedGalleryItem.previewUrl ? true : undefined}
+          data-visual-ignore={selectedGalleryItem.previewUrl || product.previewUrl ? true : undefined}
           onClick={closeGalleryItem}
         >
           <div
@@ -183,7 +186,7 @@ function ProductDetail() {
             >
               <img
                 data-visual-key={photo(selectedGalleryItem.image)}
-                src={selectedGalleryItem.previewUrl || publicAsset(selectedGalleryItem.image)}
+                src={photoSource(selectedGalleryItem)}
                 alt={selectedGalleryItem.title}
                 style={{ "--product-gallery-zoom": galleryZoom }}
               />

@@ -76,7 +76,7 @@ dialog p { margin: 10px 0; }
 dialog label { display: block; margin-bottom: 5px; }
 dialog textarea, dialog input { width: 100%; }
 #gallery-form select { width: 100%; }
-#gallery-form label { margin-top: 12px; }
+#gallery-form label, #record-form label { margin-top: 12px; }
 dialog textarea { resize: vertical; }
 .dialog-actions { justify-content: flex-end; margin-top: 16px; }
 #reset-field { margin-right: auto; }

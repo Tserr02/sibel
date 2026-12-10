@@ -5,11 +5,13 @@ import Header2 from "../components/Header2";
 import Footer from "../components/Footer";
 import { getProjectBySlug } from "../data/projects";
 import { publicAsset } from "../utils/publicAsset";
+import { useCollectionPreview } from "../utils/useCollectionPreview";
 import "./ProjectDetail.css";
 
 function ProjectDetail() {
   const { projectSlug } = useParams();
-  const project = getProjectBySlug(projectSlug);
+  const preview = useCollectionPreview("projects");
+  const project = getProjectBySlug(projectSlug) ?? preview.find(({ slug }) => slug === projectSlug);
   const [selectedProjectImage, setSelectedProjectImage] = useState(null);
   const [projectImageZoom, setProjectImageZoom] = useState(1);
 
@@ -49,7 +51,7 @@ function ProjectDetail() {
   return (
     <div className="project-detail-page">
       <Header2 activePage="projects" />
-      <main className="project-detail-main">
+      <main className="project-detail-main" data-visual-ignore={project.previewUrl ? true : undefined}>
         <section className="project-detail-hero">
           <div className="project-detail-breadcrumbs">
             <a href={sitePath("/")}>Главная</a>
@@ -66,7 +68,7 @@ function ProjectDetail() {
             <img
               className="project-detail-main-image"
               data-visual-key={photo(mainImage || project.image)}
-              src={publicAsset(mainImage || project.image)}
+              src={project.previewUrl || publicAsset(mainImage || project.image)}
               alt={project.title}
               role="button"
               tabIndex="0"
@@ -103,18 +105,18 @@ function ProjectDetail() {
           </div>
 
           <div className="project-detail-info">
-            <section>
+            {project.customer && <section>
               <h2>Заказчик</h2>
               <p data-visual-key={field("customer")}>{project.customer}</p>
-            </section>
-            <section>
+            </section>}
+            {project.product && <section>
               <h2>Оборудование</h2>
               <p data-visual-key={field("product")}>{project.product}</p>
-            </section>
-            <section>
+            </section>}
+            {project.year && <section>
               <h2>Год исполнения</h2>
               <p><span data-visual-key={field("year")}>{project.year}</span> г.</p>
-            </section>
+            </section>}
             <section>
               <h2>О проекте</h2>
               <p>{project.description}</p>
@@ -128,6 +130,7 @@ function ProjectDetail() {
           role="dialog"
           aria-modal="true"
           aria-label={project.title}
+          data-visual-ignore={project.previewUrl ? true : undefined}
           onClick={closeProjectImage}
         >
           <div
@@ -165,7 +168,7 @@ function ProjectDetail() {
             >
               <img
                 data-visual-key={photo(selectedProjectImage)}
-                src={publicAsset(selectedProjectImage)}
+                src={project.previewUrl || publicAsset(selectedProjectImage)}
                 alt={project.title}
                 style={{ "--project-detail-image-zoom": projectImageZoom }}
               />

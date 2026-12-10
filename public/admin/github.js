@@ -2,9 +2,13 @@ import { editsFile, readEdits } from "../visual-content.js";
 
 const repositoryName = "Tserr02/sibel";
 const branch = "main";
-const productsFile = "src/data/products.json";
+const collectionFiles = {
+  products: "src/data/products.json",
+  projects: "src/data/projects.json",
+  certificates: "src/data/certificates.json",
+};
 
-const stateQuery = `query EditorState($path: String!, $includeProducts: Boolean!) {
+const stateQuery = `query EditorState($path: String!, $includeProducts: Boolean!, $includeProjects: Boolean!, $includeCertificates: Boolean!) {
   repository(owner: "Tserr02", name: "sibel") {
     viewerPermission
     ref(qualifiedName: "refs/heads/main") {
@@ -12,7 +16,13 @@ const stateQuery = `query EditorState($path: String!, $includeProducts: Boolean!
         oid
         ... on Commit {
           file(path: $path) { object { ... on Blob { text } } }
-          products: file(path: "${productsFile}") @include(if: $includeProducts) {
+          products: file(path: "${collectionFiles.products}") @include(if: $includeProducts) {
+            object { ... on Blob { text } }
+          }
+          projects: file(path: "${collectionFiles.projects}") @include(if: $includeProjects) {
+            object { ... on Blob { text } }
+          }
+          certificates: file(path: "${collectionFiles.certificates}") @include(if: $includeCertificates) {
             object { ... on Blob { text } }
           }
         }
@@ -62,8 +72,13 @@ export function openRepository(token, request = fetch) {
     return data;
   }
 
-  async function getState(includeProducts = false) {
-    const { repository } = await graphQL(stateQuery, { path: editsFile, includeProducts });
+  async function getState(collections = new Set()) {
+    const { repository } = await graphQL(stateQuery, {
+      path: editsFile,
+      includeProducts: collections.has("products"),
+      includeProjects: collections.has("projects"),
+      includeCertificates: collections.has("certificates"),
+    });
     if (!repository || !["ADMIN", "MAINTAIN", "WRITE"].includes(repository.viewerPermission)) {
       throw new Error("У аккаунта нет доступа на запись в Tserr02/sibel.");
     }
@@ -72,15 +87,21 @@ export function openRepository(token, request = fetch) {
     if (!commit?.oid || typeof text !== "string") {
       throw new Error("GitHub не вернул файл правок. Проверьте доступ токена к содержимому Tserr02/sibel.");
     }
-    const products = includeProducts ? JSON.parse(commit.products?.object?.text ?? "null") : null;
-    if (includeProducts && !Array.isArray(products)) throw new Error("Не удалось прочитать список продукции на GitHub.");
-    return { oid: commit.oid, entries: readEdits(JSON.parse(text)), products };
+    const catalog = new Map();
+    for (const collection of collections) {
+      const items = JSON.parse(commit[collection]?.object?.text ?? "null");
+      if (!Array.isArray(items)) throw new Error(`Не удалось прочитать ${collectionFiles[collection]} на GitHub.`);
+      catalog.set(collection, items);
+    }
+    return { oid: commit.oid, entries: readEdits(JSON.parse(text)), catalog };
   }
 
   return {
     getState,
-    async publish(baseline, changes, assets, galleryPhotos = new Map()) {
-      const current = await getState(galleryPhotos.size > 0);
+    async publish(baseline, changes, assets, galleryPhotos = new Map(), newRecords = new Map()) {
+      const collections = new Set([...newRecords.values()].map(({ collection }) => collection));
+      if (galleryPhotos.size) collections.add("products");
+      const current = await getState(collections);
       const entries = mergeEdits(current.entries, baseline, changes);
       const additions = [];
       function addJson(path, data) {
@@ -90,24 +111,36 @@ export function openRepository(token, request = fetch) {
       if (changes.size) addJson(editsFile, { version: 1, entries: Object.fromEntries(entries) });
       const uploads = new Set([...changes.values()].filter(Boolean).map(({ value }) => value));
 
+      for (const [path, { collection, record }] of newRecords) {
+        if (!assets.has(path)) throw new Error("Файл записи недоступен. Выберите его ещё раз.");
+        const items = current.catalog.get(collection);
+        const media = record.document || record.image;
+        const existing = items.find((item) => record.slug ? item.slug === record.slug : (item.document || item.image) === media);
+        if (existing && (existing.document || existing.image) !== media) {
+          throw new Error("Карточка с таким адресом уже существует на GitHub.");
+        }
+        if (!existing) items.push(record);
+        uploads.add(path);
+      }
+
       if (galleryPhotos.size) {
         for (const [path, { slug, image, title }] of galleryPhotos) {
-          const product = current.products.find((item) => item.slug === slug);
+          const product = current.catalog.get("products").find((item) => item.slug === slug);
           if (!product) throw new Error(`Карточка продукции «${slug}» больше не найдена на GitHub.`);
           if (!assets.has(path)) throw new Error("Фотография недоступна. Выберите её ещё раз.");
           product.gallery ??= [];
           if (!product.gallery.some((item) => item.image === image)) product.gallery.push({ title, image });
           uploads.add(path);
         }
-        addJson(productsFile, current.products);
       }
+      for (const [collection, items] of current.catalog) addJson(collectionFiles[collection], items);
 
       let totalBytes = 0;
       for (const path of uploads) {
         const asset = assets.get(path);
         if (!asset) continue;
         totalBytes += asset.bytes.length;
-        if (totalBytes > 16 * 1024 * 1024) throw new Error("Размер фотографий в одной публикации превышает 16 МБ.");
+        if (totalBytes > 16 * 1024 * 1024) throw new Error("Размер файлов в одной публикации превышает 16 МБ.");
         additions.push({ path: `public/${path}`, contents: encode(asset.bytes) });
       }
 

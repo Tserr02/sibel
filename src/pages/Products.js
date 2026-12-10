@@ -3,9 +3,12 @@ import Header2 from "../components/Header2";
 import Footer from "../components/Footer";
 import { products } from "../data/products";
 import { publicAsset } from "../utils/publicAsset";
+import { useCollectionPreview } from "../utils/useCollectionPreview";
 import "./Products.css";
 
 function Products() {
+  const preview = useCollectionPreview("products");
+  const catalog = [...products, ...preview.filter(({ slug }) => !products.some((entry) => entry.slug === slug))];
   return (
     <div className="products-page">
       <Header2 activePage="products" />
@@ -21,16 +24,17 @@ function Products() {
           </div>
         </section>
         <section className="products-grid" aria-label="Каталог продукции">
-          {products.map((product) => (
+          {catalog.map((product) => (
             <a
               className="products-card"
               href={sitePath(`/products/${product.slug}`)}
               key={product.slug}
+              data-visual-ignore={product.previewUrl ? true : undefined}
             >
               <div className="products-card-media">
                 <img
                   data-visual-key={`product/${product.slug}/cover`}
-                  src={publicAsset(product.image)}
+                  src={product.previewUrl || publicAsset(product.image)}
                   alt={product.title}
                   loading="lazy"
                 />

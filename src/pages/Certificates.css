@@ -225,3 +225,12 @@
     grid-template-columns: 1fr;
   }
 }
+.certificates-pdf-card {
+  color: inherit;
+  text-decoration: none;
+}
+
+.certificates-pdf-label {
+  color: #a63e08;
+  font-weight: 600;
+}

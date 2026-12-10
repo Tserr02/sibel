@@ -1,5 +1,6 @@
 import { products } from "./products";
 import { projects } from "./projects";
+import certificates from "./certificates.json";
 
 const pages = [
   {
@@ -68,16 +69,7 @@ const pages = [
   },
 ];
 
-const certificates = [
-  "Сертификат промбезопасности",
-  "Разрешение на применение ЯКНО, ЯКУ, КРУН, КРУПЭ",
-  "Свидетельство на товарный знак",
-  "Сертификат КСО",
-  "Сертификат НКУ",
-  "Сертификат КТП",
-  "Сертификат ЯКНО",
-  "Сертификат Таврида",
-].map((title) => ({
+const certificateItems = certificates.map(({ title }) => ({
   type: "Сертификат",
   title,
   description: "Сертификат доступен для просмотра в разделе сертификатов.",
@@ -101,7 +93,11 @@ const productItems = products.map((product) => ({
 const projectItems = projects.map((project) => ({
   type: "Проект",
   title: project.title,
-  description: `${project.product}. Заказчик: ${project.customer}. Год: ${project.year}.`,
+  description: [
+    project.product && `${project.product}.`,
+    project.customer && `Заказчик: ${project.customer}.`,
+    project.year && `Год: ${project.year}.`,
+  ].filter(Boolean).join(" ") || project.description,
   url: `/projects/${project.slug}`,
   keywords: [
     project.product,
@@ -116,5 +112,5 @@ export const searchItems = [
   ...pages,
   ...productItems,
   ...projectItems,
-  ...certificates,
+  ...certificateItems,
 ];

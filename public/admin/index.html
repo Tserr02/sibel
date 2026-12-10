@@ -15,6 +15,7 @@
       <div class="editor-actions">
         <button id="mode" type="button" aria-pressed="false" disabled>Редактировать</button>
         <button id="add-photo" type="button" hidden>Добавить фото</button>
+        <button id="add-record" type="button" hidden>Добавить запись</button>
         <button id="publish" class="primary" type="button" hidden>Опубликовать</button>
         <button id="login-button" class="primary" type="button">Войти</button>
       </div>
@@ -76,6 +77,39 @@
         <div class="dialog-actions">
           <button type="button" data-close>Отмена</button>
           <button id="gallery-submit" class="primary" type="submit">Добавить в галерею</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="record-dialog" aria-labelledby="record-title">
+      <form id="record-form">
+        <h1 id="record-title">Добавить запись</h1>
+        <label for="record-name">Название</label>
+        <input id="record-name" type="text" name="title" required />
+        <div id="record-description" hidden>
+          <label for="record-text">Описание</label>
+          <textarea id="record-text" name="description" rows="3"></textarea>
+        </div>
+        <div id="record-product-fields" hidden>
+          <label for="record-short-title">Краткое название (необязательно)</label>
+          <input id="record-short-title" type="text" name="shortTitle" />
+          <label for="record-characteristics">Характеристики (по одной на строку)</label>
+          <textarea id="record-characteristics" name="characteristics" rows="3"></textarea>
+        </div>
+        <div id="record-project-fields" hidden>
+          <label for="record-equipment">Оборудование (необязательно)</label>
+          <input id="record-equipment" type="text" name="product" />
+          <label for="record-customer">Заказчик (необязательно)</label>
+          <input id="record-customer" type="text" name="customer" />
+          <label for="record-year">Год (необязательно)</label>
+          <input id="record-year" type="text" name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" />
+        </div>
+        <label id="record-file-label" for="record-file">Фотография</label>
+        <input id="record-file" type="file" required />
+        <p id="record-error" class="error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" data-close>Отмена</button>
+          <button id="record-submit" class="primary" type="submit">Добавить в предпросмотр</button>
         </div>
       </form>
     </dialog>

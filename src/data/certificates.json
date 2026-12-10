@@ -1,0 +1,42 @@
+[
+  {
+    "title": "Сертификат промбезопасности",
+    "image": "./image-234@2x.png",
+    "imageClassName": "certificates-image certificates-image-narrow"
+  },
+  {
+    "title": "Разрешение на применение ЯКНО, ЯКУ, КРУН, КРУПЭ",
+    "image": "./image-233@2x.png",
+    "imageClassName": "certificates-image certificates-image-narrow"
+  },
+  {
+    "title": "Свидетельство на товарный знак",
+    "image": "./image-236@2x.png",
+    "imageClassName": "certificates-image certificates-image-narrow"
+  },
+  {
+    "title": "Сертификат КСО",
+    "image": "./image-23@2x.png",
+    "imageClassName": "certificates-image"
+  },
+  {
+    "title": "Сертификат НКУ",
+    "image": "./image-235@2x.png",
+    "imageClassName": "certificates-image"
+  },
+  {
+    "title": "Сертификат КТП",
+    "image": "./image-231@2x.png",
+    "imageClassName": "certificates-image"
+  },
+  {
+    "title": "Сертификат ЯКНО",
+    "image": "./image-232@2x.png",
+    "imageClassName": "certificates-image certificates-image-narrow"
+  },
+  {
+    "title": "Сертификат Таврида",
+    "image": "./image-24@2x.png",
+    "imageClassName": "certificates-image certificates-image-wide"
+  }
+]
