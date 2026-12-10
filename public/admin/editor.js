@@ -7,18 +7,24 @@ const pages = byId("pages");
 const status = byId("status");
 const modeButton = byId("mode");
 const publishButton = byId("publish");
+const addPhotoButton = byId("add-photo");
 const loginDialog = byId("login-dialog");
 const editDialog = byId("edit-dialog");
+const galleryDialog = byId("gallery-dialog");
+const galleryProduct = byId("gallery-product");
 const textValue = byId("text-value");
 const imageValue = byId("image-value");
 const imagePreview = byId("image-preview");
 const reset = byId("reset-field");
 
 let content = null;
+let activeRoute = null;
 let repository = null;
 let baseline = new Map();
 const changes = new Map();
 const assets = new Map();
+const galleryPhotos = new Map();
+const publishedPhotos = new Map();
 let editing = false;
 let publishing = false;
 let activeTarget = null;
@@ -44,6 +50,8 @@ function preview() {
   if (!repository) return;
   const entries = mergeEdits(baseline, baseline, changes);
   const inUse = new Set([...entries.values()].map(({ value }) => value));
+  const gallery = [...publishedPhotos, ...galleryPhotos];
+  for (const [path] of gallery) inUse.add(path);
   const urls = new Map();
   for (const [path, { url }] of assets) {
     if (inUse.has(path)) urls.set(path, url);
@@ -53,8 +61,16 @@ function preview() {
     }
   }
   content?.setPreview(entries, urls);
-  publishButton.disabled = publishing || !changes.size;
-  publishButton.textContent = changes.size ? `Опубликовать (${changes.size})` : "Опубликовать";
+  if (content && activeRoute?.startsWith("products/")) {
+    const child = frame.contentWindow;
+    child.sibelGalleryPreview = gallery.map(([path, photo]) => ({ ...photo, previewUrl: urls.get(path) }));
+    child.dispatchEvent(new Event("sibel-gallery-preview"));
+  }
+  const count = changes.size + galleryPhotos.size;
+  addPhotoButton.hidden = !["production", "products"].includes(activeRoute) && !activeRoute?.startsWith("products/");
+  addPhotoButton.disabled = publishing;
+  publishButton.disabled = publishing || !count;
+  publishButton.textContent = count ? `Опубликовать (${count})` : "Опубликовать";
 }
 
 function setMode(enabled) {
@@ -67,6 +83,8 @@ function setMode(enabled) {
 function connectFrame() {
   clearHighlight();
   content = null;
+  activeRoute = null;
+  addPhotoButton.hidden = true;
   let child;
   try {
     child = frame.contentWindow;
@@ -76,10 +94,13 @@ function connectFrame() {
   }
   if (!content) return;
 
-  const route = siteRoute(child.location);
-  const option = route === "production" ? "products" : route;
+  activeRoute = siteRoute(child.location);
+  const option = activeRoute === "production" ? "products" : activeRoute;
   if ([...pages.options].some(({ value }) => value === option)) pages.value = option;
   preview();
+  if (child.location.hash === "#product-gallery") {
+    child.requestAnimationFrame(() => child.document.getElementById("product-gallery")?.scrollIntoView());
+  }
 
   const doc = child.document;
   if (doc.getElementById("visual-focus-style")) return;
@@ -149,7 +170,8 @@ function stage(record) {
   else changes.set(key, record);
   editDialog.close();
   preview();
-  setStatus(changes.size ? `Правок к публикации: ${changes.size}.` : "Все видимые правки опубликованы.");
+  const count = changes.size + galleryPhotos.size;
+  setStatus(count ? `Правок к публикации: ${count}.` : "Все видимые правки опубликованы.");
 }
 
 function releaseSelectedImage() {
@@ -192,7 +214,10 @@ fetch("./pages.json").then((response) => {
   for (const { name, routes } of sections) {
     const group = document.createElement("optgroup");
     group.label = name;
-    for (const [route, label] of routes) group.append(new Option(label, route));
+    for (const [route, label] of routes) {
+      group.append(new Option(label, route));
+      if (route.startsWith("products/")) galleryProduct.append(new Option(label, route.slice("products/".length)));
+    }
     pages.append(group);
   }
   pages.disabled = false;
@@ -246,6 +271,43 @@ imageValue.addEventListener("change", () => {
 });
 reset.addEventListener("click", () => stage(null));
 
+addPhotoButton.addEventListener("click", () => {
+  byId("gallery-form").reset();
+  galleryProduct.value = activeRoute?.startsWith("products/") ? activeRoute.slice("products/".length) : "";
+  setError(byId("gallery-error"), null);
+  galleryDialog.showModal();
+});
+
+byId("gallery-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = byId("gallery-submit");
+  const slug = galleryProduct.value;
+  const title = byId("gallery-caption").value.trim() || galleryProduct.selectedOptions[0].textContent;
+  button.disabled = true;
+  setError(byId("gallery-error"), null);
+  try {
+    const path = await prepareImage(byId("gallery-file").files[0]);
+    if (!galleryDialog.open) {
+      preview();
+      return;
+    }
+    galleryPhotos.set(path, { slug, title, image: new URL(path, siteRoot).pathname });
+    galleryDialog.close();
+    preview();
+    const route = `products/${slug}`;
+    if (activeRoute === route) frame.contentDocument.getElementById("product-gallery")?.scrollIntoView();
+    else {
+      pages.value = route;
+      frame.src = new URL(`${route}/#product-gallery`, siteRoot).href;
+    }
+    setStatus("Фото добавлено в предпросмотр. Нажмите «Опубликовать», чтобы сохранить его на сайте.");
+  } catch (error) {
+    setError(byId("gallery-error"), error);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 byId("edit-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = byId("apply-edit");
@@ -265,14 +327,16 @@ byId("edit-form").addEventListener("submit", async (event) => {
 });
 
 publishButton.addEventListener("click", async () => {
-  if (publishing || !changes.size) return;
+  if (publishing || (!changes.size && !galleryPhotos.size)) return;
   publishing = true;
   preview();
   setStatus("Отправляю правки на GitHub…");
   try {
-    const { entries, commit } = await repository.publish(baseline, changes, assets);
+    const { entries, commit } = await repository.publish(baseline, changes, assets, galleryPhotos);
     baseline = entries;
     changes.clear();
+    for (const [path, photo] of galleryPhotos) publishedPhotos.set(path, photo);
+    galleryPhotos.clear();
     setStatus("Правки сохранены. GitHub Actions обновит сайт после сборки.");
     const link = document.createElement("a");
     link.href = commit.url;
@@ -289,7 +353,7 @@ publishButton.addEventListener("click", async () => {
 });
 
 window.addEventListener("beforeunload", (event) => {
-  if (!changes.size) return;
+  if (!changes.size && !galleryPhotos.size) return;
   event.preventDefault();
   event.returnValue = "";
 });

@@ -14,6 +14,7 @@
       <select id="pages" aria-label="Страница сайта" disabled></select>
       <div class="editor-actions">
         <button id="mode" type="button" aria-pressed="false" disabled>Редактировать</button>
+        <button id="add-photo" type="button" hidden>Добавить фото</button>
         <button id="publish" class="primary" type="button" hidden>Опубликовать</button>
         <button id="login-button" class="primary" type="button">Войти</button>
       </div>
@@ -56,6 +57,25 @@
           <button id="reset-field" type="button" hidden>Вернуть исходное</button>
           <button type="button" data-close>Отмена</button>
           <button id="apply-edit" class="primary" type="submit">Применить</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="gallery-dialog" aria-labelledby="gallery-title">
+      <form id="gallery-form">
+        <h1 id="gallery-title">Добавить фото продукции</h1>
+        <label for="gallery-product">Продукция</label>
+        <select id="gallery-product" required>
+          <option value="" disabled>Выберите карточку</option>
+        </select>
+        <label for="gallery-file">Фотография</label>
+        <input id="gallery-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required />
+        <label for="gallery-caption">Подпись к фото (необязательно)</label>
+        <input id="gallery-caption" type="text" />
+        <p id="gallery-error" class="error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" data-close>Отмена</button>
+          <button id="gallery-submit" class="primary" type="submit">Добавить в галерею</button>
         </div>
       </form>
     </dialog>

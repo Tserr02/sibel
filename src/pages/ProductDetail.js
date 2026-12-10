@@ -1,5 +1,5 @@
 import { sitePath } from "../utils/sitePath";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import Header2 from "../components/Header2";
 import Footer from "../components/Footer";
@@ -12,6 +12,14 @@ function ProductDetail() {
   const product = getProductBySlug(productSlug);
   const [selectedGalleryItem, setSelectedGalleryItem] = useState(null);
   const [galleryZoom, setGalleryZoom] = useState(1);
+  const [previewPhotos, setPreviewPhotos] = useState(null);
+
+  useEffect(() => {
+    const update = () => setPreviewPhotos(window.sibelGalleryPreview ?? null);
+    window.addEventListener("sibel-gallery-preview", update);
+    update();
+    return () => window.removeEventListener("sibel-gallery-preview", update);
+  }, []);
 
   const openGalleryItem = (item) => {
     setSelectedGalleryItem(item);
@@ -44,6 +52,10 @@ function ProductDetail() {
 
   const field = (name) => `product/${product.slug}/${name}`;
   const photo = (image) => field(image === product.image ? "cover" : `photo/${image}`);
+  const savedGallery = product.gallery ?? [];
+  const newPhotos = previewPhotos?.filter((item) =>
+    item.slug === productSlug && !savedGallery.some(({ image }) => image === item.image),
+  ) ?? [];
 
   return (
     <div className="product-detail-page">
@@ -100,14 +112,15 @@ function ProductDetail() {
         </section>
         */}
 
-        <section className="product-detail-gallery">
+        <section id="product-gallery" className="product-detail-gallery">
           <h2>Фото нашей продукции</h2>
           <div className="product-detail-gallery-grid">
-            {product.gallery.map((item) => (
+            {[...savedGallery, ...newPhotos].map((item) => (
               <article
                 key={`${item.title}-${item.image}`}
                 tabIndex="0"
                 role="button"
+                data-visual-ignore={item.previewUrl ? true : undefined}
                 onClick={() => openGalleryItem(item)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
@@ -118,7 +131,7 @@ function ProductDetail() {
               >
                 <img
                   data-visual-key={photo(item.image)}
-                  src={publicAsset(item.image)}
+                  src={item.previewUrl || publicAsset(item.image)}
                   alt={item.title}
                   loading="lazy"
                 />
@@ -134,6 +147,7 @@ function ProductDetail() {
           role="dialog"
           aria-modal="true"
           aria-label={selectedGalleryItem.title}
+          data-visual-ignore={selectedGalleryItem.previewUrl ? true : undefined}
           onClick={closeGalleryItem}
         >
           <div
@@ -169,7 +183,7 @@ function ProductDetail() {
             >
               <img
                 data-visual-key={photo(selectedGalleryItem.image)}
-                src={publicAsset(selectedGalleryItem.image)}
+                src={selectedGalleryItem.previewUrl || publicAsset(selectedGalleryItem.image)}
                 alt={selectedGalleryItem.title}
                 style={{ "--product-gallery-zoom": galleryZoom }}
               />
