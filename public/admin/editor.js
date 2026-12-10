@@ -98,7 +98,7 @@ function preview() {
   }
   const count = pendingCount();
   const collection = currentCollection();
-  addPhotoButton.hidden = collection !== "products";
+  addPhotoButton.hidden = !activeRoute?.startsWith("products/");
   addPhotoButton.disabled = publishing;
   addRecordButton.hidden = !collection;
   addRecordButton.disabled = publishing;
