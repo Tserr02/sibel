@@ -368,6 +368,10 @@
     "text|field:product/yakno-yaku-krun-krupe/caption//sibel/5d35d9b2-2b7c-4a66-9e75-a78d70386fab-1@2x.png": {
       "source": "Ячейки КРУ",
       "value": "Ячейки карьерные наружной установки отдельно стоящие (ЯКНО)"
+    },
+    "text|page:about/div:0/main:0/section:2/article:0/b:0/#0": {
+      "source": "24",
+      "value": "25"
     }
   }
 }
