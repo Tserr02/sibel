@@ -372,6 +372,10 @@
     "text|page:about/div:0/main:0/section:2/article:0/b:0/#0": {
       "source": "24",
       "value": "25"
+    },
+    "text|field:project/energy-ktp/product": {
+      "source": "Комплектная трансформаторная подстанция",
+      "value": "Комплектная трансформаторная подстанция КТП"
     }
   }
 }
